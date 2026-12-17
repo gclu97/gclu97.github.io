@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="George Lu, postdoctoral researcher at NTT Research. Research in cryptography and theoretical computer science.">
+  <meta name="theme-color" content="#f8faff">
+  <title>George Lu · Cryptography Research</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f8faff;
+      --panel: #eaf1fa;
+      --ink: #16243a;
+      --muted: #495a70;
+      --accent: #234f83;
+      --line: #cdd9e8;
+      --serif: Georgia, 'Times New Roman', serif;
+      --sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #101821;
+      --panel: #1b2839;
+      --ink: #e8eff9;
+      --muted: #aebed1;
+      --accent: #9ecaff;
+      --line: #374b62;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.65 var(--sans); }
+    h1, h2, h3, h4, p, figure { margin: 0; }
+    a { color: var(--accent); text-underline-offset: .24em; }
+    a:hover { text-decoration-thickness: .13em; }
+    :is(a, button, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    img { display: block; max-width: 100%; }
+    .wrap { width: min(100% - 3rem, 68rem); margin-inline: auto; }
+    .skip { position: absolute; z-index: 1; inset: .75rem auto auto .75rem; padding: .5rem 1rem; background: var(--paper); }
+    .skip:not(:focus) { clip-path: inset(50%); }
+    .masthead { border-bottom: 1px solid var(--line); }
+    .masthead .wrap { display: flex; align-items: center; min-height: 3.5rem; gap: 1.25rem; }
+    .wordmark { color: var(--ink); text-decoration: none; font-weight: 650; }
+    nav { display: flex; flex-wrap: wrap; column-gap: clamp(.8rem, 2.6vw, 2rem); margin-inline-start: auto; }
+    nav a { color: var(--muted); font-size: .9rem; font-weight: 550; text-decoration: none; }
+    nav a:hover { color: var(--accent); text-decoration: underline; }
+    .theme-toggle { flex: none; width: 2.25rem; height: 2.25rem; padding: 0; border: 1px solid var(--line); border-radius: .3rem; background: transparent; color: var(--ink); cursor: pointer; }
+    .theme-toggle:not([hidden]) { display: grid; place-items: center; }
+    .theme-toggle[aria-pressed="false"] .theme-sun,
+    .theme-toggle[aria-pressed="true"] .theme-moon { display: none; }
+    .theme-toggle:hover, .theme-toggle[aria-pressed="true"] { background: var(--panel); border-color: var(--accent); }
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(12rem, 15rem); align-items: center; gap: clamp(1.5rem, 5vw, 4rem); padding-block: clamp(2.25rem, 5vw, 3.75rem); }
+    .affiliation { margin-top: .55rem; color: var(--ink); font-weight: 550; }
+    h1, h2 { font-family: var(--serif); font-weight: 400; line-height: 1.05; }
+    h1 { font-size: clamp(2.75rem, 5vw, 4rem); letter-spacing: -.045em; }
+    .bio { max-width: 37rem; margin-top: .9rem; color: var(--muted); }
+    .bio p + p { margin-top: .65rem; }
+    .profiles { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1rem; }
+    .profiles a { display: inline-flex; align-items: center; min-height: 2.65rem; padding: .4rem .95rem; border: 1px solid var(--line); text-decoration: none; font-size: .95rem; font-weight: 600; }
+    .profiles a:hover { background: var(--panel); border-color: var(--accent); }
+    .portrait img { width: 100%; height: auto; border-radius: .25rem; }
+    .section { border-top: 1px solid var(--line); padding-block: 2.1rem 3rem; }
+    .section h2 { font-size: clamp(2rem, 4vw, 2.8rem); letter-spacing: -.04em; }
+    .archive { margin-top: 1.4rem; }
+    .paper-group { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 1.5rem; padding-block: 1.25rem; border-top: 1px solid var(--line); }
+    .paper-group > h3 { color: var(--accent); font: 400 1.45rem/1.3 var(--serif); font-variant-numeric: lining-nums; }
+    .papers { margin: 0; padding-inline-start: 2rem; }
+    .papers > li::marker { color: var(--accent); font: 650 .82rem var(--mono); }
+    .papers > li + li { border-top: 1px solid var(--line); margin-top: .95rem; padding-top: .95rem; }
+    .papers h4 { color: var(--ink); font: 650 1.05rem/1.42 var(--sans); }
+    .authors { margin-top: .2rem; color: var(--muted); font-size: .875rem; }
+    .paper-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; margin-top: .45rem; font-size: .825rem; }
+    .venue { color: var(--accent); padding: .1rem .45rem; background: var(--panel); font: 650 .72rem/1.55 var(--mono); }
+    .paper-meta a { font-weight: 650; }
+    .credit { color: var(--muted); }
+    .abstract { margin-top: .3rem; font-size: .875rem; }
+    .abstract summary { width: fit-content; padding-block: .12rem; color: var(--accent); cursor: pointer; font-weight: 650; }
+    .abstract summary:hover { text-decoration: underline; text-underline-offset: .24em; }
+    .abstract-text { margin-top: .4rem; padding: .75rem 1rem; overflow-x: auto; border-left: 2px solid var(--line); background: var(--panel); }
+    .abstract-text > * + * { margin-top: .55em; }
+    .abstract-text ul { margin-bottom: 0; padding-inline-start: 1.25rem; }
+    .abstract-text li + li { margin-top: .2em; }
+    .abstract-text annotation { display: none; }
+    .service-group { margin-top: 1rem; }
+    .service-group h3 { font-size: 1rem; }
+    .service-list { margin: .25rem 0 0; padding: 0; list-style: none; color: var(--muted); font-size: .9rem; }
+    .service-list strong { color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; }
+    .contact { padding-block: 2.4rem 2.7rem; background: var(--panel); border-top: 1px solid var(--line); }
+    .contact .wrap { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.5rem; }
+    .contact h2 { margin-block: .4rem .55rem; font-size: 2.4rem; letter-spacing: -.045em; }
+    .contact address { color: var(--muted); font: normal .875rem/1.6 var(--mono); }
+    .back { font-size: .85rem; font-weight: 650; }
+    @media (max-width: 42rem) {
+      .wrap { width: calc(100% - 2.25rem); }
+      .hero { grid-template-columns: 1fr; gap: 1.25rem; }
+      .portrait { width: min(100%, 12rem); }
+      .paper-group { grid-template-columns: 1fr; gap: .65rem; }
+    }
+    @media (max-width: 32rem) {
+      .masthead .wrap { flex-wrap: wrap; justify-content: space-between; gap: .45rem 1rem; padding-block: .6rem; }
+      nav { order: 1; flex-basis: 100%; margin-inline-start: 0; }
+    }
+    @media (max-width: 24rem) {
+      nav { column-gap: .75rem; }
+      nav a { font-size: .82rem; }
+    }
+  </style>
+  <script>
+    (() => {
+      const key = 'george-lu-theme';
+      const root = document.documentElement;
+      const system = matchMedia('(prefers-color-scheme: dark)');
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+      let preference;
+      let toggle;
+
+      try {
+        const saved = localStorage.getItem(key);
+        if (saved === 'light' || saved === 'dark') preference = saved;
+      } catch {
+        // The toggle still works when storage is unavailable.
+      }
+
+      function applyTheme() {
+        const theme = preference ?? (system.matches ? 'dark' : 'light');
+        root.dataset.theme = theme;
+        themeColor.content = getComputedStyle(root).getPropertyValue('--paper').trim();
+        toggle?.setAttribute('aria-pressed', String(theme === 'dark'));
+      }
+
+      applyTheme();
+      system.addEventListener('change', () => {
+        if (!preference) applyTheme();
+      });
+      document.addEventListener('DOMContentLoaded', () => {
+        toggle = document.querySelector('.theme-toggle');
+        toggle.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+        toggle.addEventListener('click', () => {
+          preference = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          applyTheme();
+          try {
+            localStorage.setItem(key, preference);
+          } catch {
+            // Keep the selected theme for this visit.
+          }
+        });
+        toggle.hidden = false;
+      }, { once: true });
+    })();
+  </script>
+</head>
+<body id="top">
+  <a class="skip" href="#about">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="wordmark" href="#top">George Lu</a>
+      <nav aria-label="Main navigation">
+        <a href="#about">About</a>
+        <a href="#publications">Publications</a>
+        <a href="#service">Service</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <button type="button" class="theme-toggle" aria-label="Night mode" aria-pressed="false" title="Toggle night mode" hidden>
+        <svg class="theme-moon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.9 13.2A9 9 0 0 1 10.8 3.1a9 9 0 1 0 10.1 10.1Z"/>
+        </svg>
+        <svg class="theme-sun" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41m0-14.14-1.41 1.41M6.34 17.66l-1.41 1.41"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" id="about" aria-labelledby="name">
+      <div>
+        <h1 id="name">George Lu</h1>
+        <p class="affiliation">Postdoctoral researcher at NTT Research with <a href="https://www.cs.jhu.edu/~abhishek/">Abhishek Jain</a></p>
+        <div class="bio">
+          <p>I work on cryptography and theoretical computer science.</p>
+          <p>I completed my Ph.D. in Computer Science at UT Austin, advised by <a href="https://www.cs.utexas.edu/~bwaters/">Brent Waters</a>, and earned a B.S. in Computer Science and Math from Carnegie Mellon University in 2019.</p>
+        </div>
+        <div class="profiles">
+          <a href="https://scholar.google.com/citations?user=LWwZPQYAAAAJ&amp;hl=en">Google Scholar</a>
+          <a href="https://dblp.org/pid/214/6529.html">DBLP</a>
+          <a href="https://drive.google.com/file/d/1JJbtC8N8JmJn-ti4O5o-3uFG29fylBYv/view?usp=sharing">CV</a>
+        </div>
+      </div>
+      <figure class="portrait">
+        <img src="portrait.jpg" width="680" height="667" alt="George Lu standing by the waterfront">
+      </figure>
+    </section>
+
+    <section class="section" id="publications" aria-labelledby="publications-heading">
+      <h2 id="publications-heading">Publications</h2>
+      <div class="archive">
+        <section class="paper-group" aria-labelledby="manuscripts-heading">
+          <h3 id="manuscripts-heading">Manuscripts</h3>
+          <ol class="papers" reversed start="2">
+            <li>
+              <h4>Correlation Intractability from Satisfiability Compression</h4>
+              <p class="authors">George Lu</p>
+              <p class="paper-meta"><span class="venue">Manuscript</span><a href="https://eprint.iacr.org/2026/3210">Paper</a></p>
+              <details class="abstract">
+                <summary>Abstract</summary>
+                <div class="abstract-text">
+                  <p>Correlation intractability is a property of a hash function <var>H</var> that makes it hard for an efficient adversary to find an input <var>x</var> satisfying a fixed sparse relation <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>R</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>H</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>)</mo></math>, even given the description of <var>H</var>. This property plays a central role in cryptographic proof systems, particularly in instantiating the Fiat-Shamir transform. Random oracles satisfy this property for every sufficiently sparse relation, motivating the search for concrete constructions for broad classes of relations.</p>
+                  <p>In this work, we construct correlation-intractable hash families assuming subexponentially secure indistinguishability obfuscation and one-way functions for two classes of relations, described by their output predicates <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>y</mi><mo>↦</mo><mi>R</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></math>:</p>
+                  <ul>
+                    <li>Low-depth circuits. For sparsity bounded by <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mn>2</mn><mrow><mo>−</mo><msup><mi>λ</mi><mi>α</mi></msup></mrow></msup></math>, we support output predicates computable by polynomial-size, unbounded fan-in circuits of depth <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi><mo>·</mo><mfrac><mrow><mi>log</mi><mi>λ</mi></mrow><mrow><mi>log</mi><mi>log</mi><mi>λ</mi></mrow></mfrac></math> for any fixed <math xmlns="http://www.w3.org/1998/Math/MathML"><mn>0</mn><mo>&lt;</mo><mi>c</mi><mo>&lt;</mo><mi>α</mi></math>. This covers <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi mathvariant="sans-serif">AC</mi><mn>0</mn></msup></math> output predicates of every fixed depth for any fixed sparsity constant <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>α</mi><mo>&gt;</mo><mn>0</mn></math>.</li>
+                    <li>Monotonicity after an invertible change of variables. We support efficiently evaluable output predicates that become monotone under an efficiently computable bijection with an efficient inverse. For sparsity at most <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mn>2</mn><mrow><mo>−</mo><mi>t</mi></mrow></msup></math> on <var>M</var> output bits, we require <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><msup><mi>t</mi><mn>2</mn></msup><mi>M</mi></mfrac><mo>≥</mo><msup><mi>λ</mi><mi>ε</mi></msup></math> for some fixed <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>ε</mi><mo>&gt;</mo><mn>0</mn></math>. We do not impose any depth bound or monotone-circuit representation.</li>
+                  </ul>
+                  <p>These results follow from a general sufficient condition for correlation intractability based on efficient compression of satisfying assignments.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <h4>One-Bit-per-Gate Distributed Garbling and Constant-Round Malicious MPC</h4>
+              <p class="authors"><a href="https://hanjunli.github.io/">Hanjun Li</a>, <a href="https://homes.cs.washington.edu/~rachel/">Huijia Lin</a>, George Lu</p>
+              <p class="paper-meta"><span class="venue">Manuscript</span><a href="https://eprint.iacr.org/2026/3052">Paper</a></p>
+              <details class="abstract">
+                <summary>Abstract</summary>
+                <div class="abstract-text">
+                  <p>Distributed garbling, introduced by Beaver, Micali, and Rogaway (BMR), lets N mutually distrustful parties jointly run the garbling algorithm: as long as one of them is honest, the resulting garbled circuit, together with its input, decoding, and authentication keys, satisfies the privacy and authenticity guarantees of the base garbling scheme, as if produced by a single trusted garbler. A long line of work has improved upon BMR, achieving malicious security against all-but-one corruptions and impressive concrete efficiency. However, these protocols all inherit the Ω(𝜆|C|) garbling size of Yao-style schemes, resulting in every garbler incurring Ω(𝜆) bits of communication per circuit gate.</p>
+                  <p>We present a distributed garbling protocol in which every garbler communicates an amortized one bit per gate, assuming Ring-LWE and constant-locality PRGs. It enjoys constant round complexity and is secure against a malicious adversary corrupting all but one garbler. Moreover, for sufficiently large circuits C (relative to their depth, input / output length and the security parameter), our garbling scheme and distributed protocols have the following efficiency features:</p>
+                  <ul>
+                    <li>One bit per gate. The garbled circuit is |C|(1+o (1)) bits, as is each garbler’s total communication for generating and revealing it.</li>
+                    <li>Distributing the garbler is almost free. Each garbler’s communication and computation exceed those of a single trusted garbler by only an additive o(|C|) term.</li>
+                    <li>An efficient base scheme. Our one-bit-per-gate garbling scheme is itself lightweight: garbling is dominated by O(1) operations in the Ring-LWE ring per gate, plus a global computation dependent only on the depth, input, and output lengths of the circuit.</li>
+                  </ul>
+                  <p>Our protocol immediately gives constant-round maliciously secure MPC for any number of parties with per-party communication of one bit per gate, and removes the single point of failure in other applications of garbling, such as enabling distributed generation of ciphertexts in one-key functional encryption or distributed preprocessing in outsourced computation.</p>
+                  <p>Previously, for more than two parties, distributed succinct garbling was known only as a feasibility result via running generic MPC on succinct-time RAM garbling schemes, which rely on iO or similarly heavyweight tools and are prohibitively expensive computationally. Since other (more efficient) succinct garbling schemes are only succinct in size rather than time, running said schemes under generic MPC yields communication |C|poly(𝜆) as overhead from the latter.</p>
+                </div>
+              </details>
+            </li>
+          </ol>
+        </section>
+        <section class="paper-group" aria-labelledby="year-2026">
+          <h3 id="year-2026">2026</h3>
+          <ol class="papers" reversed start="19">
+            <li>
+              <h4>Counterexamples to Hardness Amplification of Inefficiently Verifiable Puzzles and NIZK Soundness</h4>
+              <p class="authors">Manu Kondapaneni, George Lu, <a href="https://lakyah.com/">LaKyah Tyner</a>, <a href="https://www.ccs.neu.edu/home/wichs/">Daniel Wichs</a></p>
+              <p class="paper-meta"><span class="venue">Asiacrypt 2026</span><a href="https://eprint.iacr.org/2026/3142">Paper</a></p>
+              <details class="abstract">
+                <summary>Abstract</summary>
+                <div class="abstract-text">
+                  <p>Is solving many problems harder than solving a single one? We consider efficiently generated puzzles with a potentially inefficient verification procedure that checks whether a candidate solution is valid. If a single random puzzle is “weakly hard”, meaning  no polynomial-time algorithm can find a valid solution with (say) probability 2/3, is it the case that sufficiently many puzzles will become “strongly hard”, meaning that no polynomial-time algorithm can solve all of them simultaneously except with negligible probability? Starting with the work of Yao (FOCS '82), it is known that such hardness amplification indeed holds for efficiently verifiable puzzles (e.g., inverting a one-way function).</p>
+                  <p>On the other hand, Canetti, Halevi and Steiner (TCC '05) gave a counterexample showing that hardness amplification fails for inefficiently verifiable puzzles, assuming non-malleable commitments.  But their puzzles crucially need to allow for solutions of a priori unbounded size. What if we only consider the more natural case of puzzles with some fixed polynomial bound on the solution size? We give new counterexamples to hardness amplification for such inefficiently verifiable puzzles.</p>
+                  <ul>
+                    <li>We give a counterexample assuming the existence of seedless multi-collision resistant hash functions with  strong security, which holds in the auxiliary input random oracle model. The puzzles are uniformly random strings and potential solutions have a fixed polynomial size. We show that no polynomial-time adversary can  solve a single random puzzle with probability above 1/2 plus negligible, yet a polynomial-time adversary can solve arbitrarily many random puzzles simultaneously with probability 1/2.</li>
+                    <li>We give a specialized counterexample to the hardness amplification of adaptive soundness for non-interactive zero-knowledge arguments (NIZKs) in the common reference string (CRS) model. This is a special case of inefficiently verifiable puzzles since checking whether an adversary breaks soundness requires inefficiently determining whether an NP statement is false. We construct a NIZK where, for a single random CRS, no polynomial-time adversary can break soundness with probability above 1/2 plus negligible, yet given arbitrarily many CRS strings, a polynomial-time adversary can find a false statement along with valid proofs of it under each CRS simultaneously with probability 1/2 minus negligible. Our counterexample relies on the use of special-purpose obfuscation for a concrete class of circuits (plus standard cryptographic assumptions).</li>
+                  </ul>
+                </div>
+              </details>
+            </li>
+            <li>
+              <h4>Achieving Shannon Capacity for Computationally Bounded Errors</h4>
+              <p class="authors">George Lu, <a href="https://sites.google.com/view/jadsilbak/home">Jad Silbak</a>, <a href="https://www.ccs.neu.edu/home/wichs/">Daniel Wichs</a></p>
+              <p class="paper-meta"><span class="venue">Crypto 2026</span><a href="https://eprint.iacr.org/2026/1221">Paper</a></p>
+              <details class="abstract">
+                <summary>Abstract</summary>
+                <div class="abstract-text">
+                  <p>We study error correction in a computationally bounded world, where errors are introduced by an arbitrary polynomial-time adversarial channel. Recent works construct seeded codes in this model, where the encoding and decoding procedure share a public random seed. They achieve significantly better tradeoffs between rate and error tolerance than what is possible information theoretically for unique decoding, essentially matching the parameters of the best known efficiently list-decodable codes. Over the binary alphabet, however, this is still well short of the optimal Shannon capacity with rate <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>≈</mo><mn>1</mn><mo>−</mo><msub><mi>H</mi><mn>2</mn></msub><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">R \approx 1 - H_2(p)</annotation></semantics></math> for a <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mn>1</mn><mi mathvariant="normal">/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">p &lt; 1/4</annotation></semantics></math> fraction of errors. Even heuristic constructions meeting this target were not previously known. We make progress towards this goal.</p>
+                  <ul>
+                    <li><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="bold">Secret-Key</mtext><mtext> </mtext><mtext mathvariant="bold">Codes.</mtext></mrow><annotation encoding="application/x-tex">\textbf{Secret-Key Codes.}</annotation></semantics></math> We first study secret-key codes, where the encoder and decoder share a secret key hidden from the adversarial channel.  Lipton (STACS '94) constructed one-time secure secret-key codes achieving Shannon capacity in this setting, but it was unknown whether one can get CPA (resp. CCA) security where the adversary may query an encoding oracle (resp. also a decoding oracle). We construct CCA-secure secret-key codes achieving Shannon capacity via pseudorandom codes (PRCs).</li>
+                    <li><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="bold">Seeded</mtext><mtext> </mtext><mtext mathvariant="bold">Codes</mtext><mtext> </mtext><mtext mathvariant="bold">(Heuristic).</mtext></mrow><annotation encoding="application/x-tex">\textbf{Seeded Codes (Heuristic).}</annotation></semantics></math> We can heuristically upgrade the resulting secret-key codes to seeded codes by publishing an obfuscation of the encoding/decoding procedures with a hard-coded secret key as a seed. Security holds in the ideal obfuscation model.</li>
+                    <li><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="bold">Public-key</mtext><mtext> </mtext><mtext mathvariant="bold">Codes.</mtext></mrow><annotation encoding="application/x-tex">\textbf{Public-key Codes.}</annotation></semantics></math> We also consider public-key codes, where the decoder has a secret key and the encoder has the corresponding public key. We construct such CPA-secure public-key codes achieving Shannon capacity with unique decoding for <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mn>1</mn><mi mathvariant="normal">/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">p &lt; 1/4</annotation></semantics></math> errors, and list decoding all the way to <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mn>1</mn><mi mathvariant="normal">/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">p &lt; 1/2</annotation></semantics></math> errors, assuming PRCs and the subexponential security of standard crypto assumptions (e.g., LWE or DDH or QR or DCR). We also show how to get CCA security in the random oracle model.</li>
+                  </ul>
+                  <p>Our secret-key and public-key codes meeting Shannon capacity are also simultaneously pseudorandom codes.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <h4>Succinct Garbled Circuits with Low-Depth Garbling Algorithms</h4>
+              <p class="authors"><a href="https://hanjunli.github.io/">Hanjun Li</a>, <a href="https://homes.cs.washington.edu/~rachel/">Huijia Lin</a>, George Lu</p>
+              <p class="paper-meta"><span class="venue">Eurocrypt 2026</span><a href="https://eprint.iacr.org/2025/2308">Paper</a></p>
+              <details class="abstract">
+                <summary>Abstract</summary>
+                <div class="abstract-text">
+                  <p>We study the problem of constructing Boolean garbling schemes that are both succinct<math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo></mrow><annotation encoding="application/x-tex">-</annotation></semantics></math>with garbled circuit size significantly smaller than the original circuit<math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo></mrow><annotation encoding="application/x-tex">-</annotation></semantics></math>and have low-depth garbling algorithms, where the garbling process runs in parallel time logarithmic in the circuit size. Prior schemes achieve one but not the other, unless relying on indistinguishability obfuscation (<math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="sans-serif">i</mi><mi mathvariant="sans-serif">O</mi></mrow><annotation encoding="application/x-tex">\mathsf{iO}</annotation></semantics></math>), which is prohibitively inefficient, relies on a combination of multiple assumptions, and achieves only polynomial garbling depth <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="sans-serif">p</mi><mi mathvariant="sans-serif">o</mi><mi mathvariant="sans-serif">l</mi><mi mathvariant="sans-serif">y</mi></mrow><mo stretchy="false">(</mo><mi>λ</mi><mo separator="true">,</mo><mi>log</mi><mo>⁡</mo><mi mathvariant="normal">∣</mi><mi>C</mi><mi mathvariant="normal">∣</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\mathsf{poly}(\lambda,\log |C|)</annotation></semantics></math>.</p>
+                  <p>We resolve this tension by presenting the first garbling schemes that are both succinct and admit garbling algorithms in <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mi mathvariant="sans-serif">N</mi><mi mathvariant="sans-serif">C</mi></mrow><mn>1</mn></msup></mrow><annotation encoding="application/x-tex">\mathsf{NC}^1</annotation></semantics></math>, based only on standard group and lattice assumptions. Our main results include:</p>
+                  <ul>
+                    <li><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="bold">One-bit-per-gate</mtext><mtext> </mtext><mtext mathvariant="bold">garbling</mtext></mrow><annotation encoding="application/x-tex">\textbf{One-bit-per-gate garbling}</annotation></semantics></math> with logarithmic garbling depth based on DDH or RLWE and the existence of a local PRG.</li>
+                    <li><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="bold">Succinct</mtext><mtext> </mtext><mtext mathvariant="bold">privacy-free</mtext><mtext> </mtext><mtext mathvariant="bold">garbling</mtext></mrow><annotation encoding="application/x-tex">\textbf{Succinct privacy-free garbling}</annotation></semantics></math> of size linear in the circuit depth <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi></mrow><annotation encoding="application/x-tex">D</annotation></semantics></math> (and sublinear in the circuit size <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∣</mi><mi>C</mi><mi mathvariant="normal">∣</mi></mrow><annotation encoding="application/x-tex">|C|</annotation></semantics></math>), based on DDH or RLWE.</li>
+                    <li><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="bold">Reusable,</mtext><mtext> </mtext><mtext mathvariant="bold">fully</mtext><mtext> </mtext><mtext mathvariant="bold">succinct</mtext><mtext> </mtext><mtext mathvariant="bold">garbling</mtext></mrow><annotation encoding="application/x-tex">\textbf{Reusable, fully succinct garbling}</annotation></semantics></math> with logarithmic garbling depth, based on decomposable LWE.</li>
+                  </ul>
+                  <p>The DDH-based one-bit-per-gate scheme has tunably small inverse polynomial correctness and privacy errors, which can be made negligible at the cost of increasing garbling depth to <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="sans-serif">p</mi><mi mathvariant="sans-serif">o</mi><mi mathvariant="sans-serif">l</mi><mi mathvariant="sans-serif">y</mi></mrow><mo stretchy="false">(</mo><mi>λ</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\mathsf{poly}(\lambda)</annotation></semantics></math>.</p>
+                  <p>As further extension, we also obtain the first attribute-based encryption schemes with succinct keys and low-depth key generation.</p>
+                  <p>At a conceptual level, our constructions are derived from a unified framework that subsumes all prior approaches to succinct garbling. It identifies the common source of high-depth garbling, and provides a general methodology for reducing garbling depth without sacrificing succinctness, applicable across different techniques and assumptions.</p>
+                </div>
+              </details>
+            </li>
+          </ol>
+        </section>
+        <section class="paper-group" aria-labelledby="year-2025">
+          <h3 id="year-2025">2025</h3>
+          <ol class="papers" reversed start="16">
+            <li>
+              <h4>Binary Codes for Computationally Bounded Errors Under Standard Crypto Assumptions</h4>
+              <p class="authors">George Lu, <a href="https://sites.google.com/view/jadsilbak/home">Jad Silbak</a>, <a href="https://www.ccs.neu.edu/home/wichs/">Daniel Wichs</a></p>
+              <p class="paper-meta"><span class="venue">FOCS 2025</span><a href="https://eprint.iacr.org/2025/1877">Paper</a></p>
+              <details class="abstract">
+                <summary>Abstract</summary>
+                <div class="abstract-text">
+                  <p>We study error-detection and error-correction codes for computationally bounded adversarial channels. We consider seeded codes where the polynomial-time encoding and decoding procedures share a public random seed, but are otherwise deterministic. An adversarial channel gets this seed and can perform arbitrary polynomial-time computation to adaptively select both the message to be encoded and a bounded number of errors to be added to the resulting codeword. The goal is to detect or correct such errors with overwhelming probability, while achieving better trade-offs between rate and error tolerance than those possible for computationally unbounded channels.</p>
+                  <p>For large alphabets, prior work (ITCS '25) achieves essentially optimal parameters under minimal cryptographic assumptions. However, for the binary alphabet, prior works (TCC '20, EUROCRYPT '25) either only achieved a weaker notion of selective security under the learning with errors (LWE) assumption, or relied on non-standard cryptographic assumptions to get the full notion of adaptive security.</p>
+                  <p>In this work, we construct binary codes that achieve the full notion of adaptive security assuming trapdoor hashing, which can in turn be instantiated under a variety of standard cryptographic assumptions such as LWE, or Decisional Diffie-Hellman (DDH), or Quadratic Residuosity (QR), or Decisional Composite Residuosity (DCR). For error detection, our codes get essentially optimal rate <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>≈</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">R \approx 1</annotation></semantics></math> and relative error tolerance <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≈</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">p \approx \frac{1}{2}</annotation></semantics></math>. For error correction, they can uniquely correct <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mn>1</mn><mi mathvariant="normal">/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">p &lt; 1/4</annotation></semantics></math> fraction of errors with a rate <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math> matching that of the best known list-decodable codes for this error tolerance.</p>
+                  <p>As a central technical tool of potentially independent interest, we construct multi-input correlation intractable hashing for “shifted output relations”  under the standard cryptographic assumptions above.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <h4>Succinct Computational Secret Sharing for Monotone Circuits</h4>
+              <p class="authors">George Lu, <a href="https://www.cs.utexas.edu/~shafik/">Shafik Nassar</a>, <a href="https://www.cs.utexas.edu/~bwaters/">Brent Waters</a></p>
+              <p class="paper-meta"><span class="venue">Asiacrypt 2025</span><a href="https://eprint.iacr.org/2025/850">Paper</a></p>
+              <details class="abstract">
+                <summary>Abstract</summary>
+                <div class="abstract-text">
+                  <p>Secret sharing is a cornerstone of modern cryptography, underpinning the secure distribution and reconstruction of secrets among authorized participants. In these schemes, succinctness—measured by the size of the distributed shares—has long been an area of both great theoretical and practical interest, with large gaps between constructions and best known lower bounds. In this paper, we present a novel computational secret sharing scheme for monotone Boolean circuits that achieves substantially shorter share sizes than previously known constructions in the standard model. Our scheme attains a public share size of <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>+</mo><mrow><mi mathvariant="sans-serif">p</mi><mi mathvariant="sans-serif">o</mi><mi mathvariant="sans-serif">l</mi><mi mathvariant="sans-serif">y</mi></mrow><mo stretchy="false">(</mo><mi>λ</mi><mo separator="true">,</mo><mi>log</mi><mo>⁡</mo><mi mathvariant="normal">∣</mi><mi>C</mi><mi mathvariant="normal">∣</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">n + \mathsf{poly}(\lambda, \log |C|)</annotation></semantics></math> and a user share size of <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi></mrow><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>, where n denotes the number of users, <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi></mrow><annotation encoding="application/x-tex">C</annotation></semantics></math> is the monotone circuit and <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi></mrow><annotation encoding="application/x-tex">\lambda</annotation></semantics></math> is the security parameter, thus effectively eliminating the dependence on the circuit size. This marks a significant improvement over earlier approaches, which exhibited share sizes that grew with the number of gates in the circuit. Our construction makes use of indistinguishability obfuscation and injective one-way functions.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <h4>A Hidden-Bits Approach to Statistical ZAPs from LWE</h4>
+              <p class="authors">Eli Bradley, George Lu, <a href="https://www.cs.utexas.edu/~shafik/">Shafik Nassar</a>, <a href="https://www.cs.utexas.edu/~bwaters/">Brent Waters</a>, <a href="https://www.cs.utexas.edu/~dwu4/">David Wu</a></p>
+              <p class="paper-meta"><span class="venue">TCC 2025</span><a href="https://eprint.iacr.org/2024/1663">Paper</a></p>
+              <details class="abstract">
+                <summary>Abstract</summary>
+                <div class="abstract-text">
+                  <p>We give a new approach for constructing statistical ZAP arguments (a two-message public-coin statistically witness indistinguishable argument) from quasi-polynomial hardness of the learning with errors (LWE) assumption with a polynomial modulus-to-noise ratio. Previously, all ZAP arguments from lattice-based assumptions relied on correlation-intractable hash functions. In this work, we present the first construction of a ZAP from LWE via the classic hidden-bits paradigm. Our construction matches previous lattice-based schemes by being public-coin and satisfying statistical witness indistinguishability.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <h4>How to Make Any Computational Secret Sharing Scheme Adaptively Secure</h4>
+              <p class="authors">George Lu, <a href="https://www.cs.utexas.edu/~bwaters/">Brent Waters</a></p>
+              <p class="paper-meta"><span class="venue">Crypto 2025</span><a href="https://eprint.iacr.org/2025/1014">Paper</a></p>
+              <details class="abstract">
+                <summary>Abstract</summary>
+                <div class="abstract-text">
+                  <p>Secret sharing (SS) is a foundational cryptographic primitive with diverse applications, including secure multiparty computation and conditional disclosure of secrets. While traditional schemes have primarily emphasized information-theoretic security, recent advancements have increasingly leveraged computational assumptions to achieve more efficient constructions and support broader access policies. Despite these successes, most existing computational secret sharing (CSS) schemes are limited to a static security model, where adversaries must commit to their choice of corrupted participants at the outset. A critical challenge in CSS lies in achieving adaptive security, where adversaries can dynamically select participants to corrupt, better reflecting real-world threat models.</p>
+                  <p>In this paper, we present a novel transformation that converts any statically secure CSS scheme into an adaptively secure one while preserving the original access policy and computational assumptions, providing a framework for bridging the gap between static and adaptive security. Our construction introduces a multiplicative share size overhead of <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n^2)</annotation></semantics></math> where <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math> is the number of parties. Additionally, we explore trade-offs in efficiency and security, offering more efficient adaptive CSS constructions for specific, restricted policy classes. This work addresses key limitations in the current landscape of CSS and paves the way for broader adoption of adaptively secure secret sharing in cryptographic applications.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <h4>Multi-Authority Registered Attribute-Based Encryption</h4>
+              <p class="authors">George Lu, <a href="https://www.cs.utexas.edu/~bwaters/">Brent Waters</a>, <a href="https://www.cs.utexas.edu/~dwu4/">David Wu</a></p>
+              <p class="paper-meta"><span class="venue">Eurocrypt 2025</span><a href="https://eprint.iacr.org/2025/1279">Paper</a></p>
+              <details class="abstract">
+                <summary>Abstract</summary>
+                <div class="abstract-text">
+                  <p>Registered attribute-based encryption (ABE) enables fine-grained access control to encrypted data without a trusted authority. In this model, users generate their own public keys and register their public key along with a set of attributes with a key curator. The key curator aggregates the public keys into a short master public key that functions as the public key for an ABE scheme.</p>
+                  <p>A limitation of ABE (registered or centralized) is the assumption that a single entity manages all of the attributes in a system. In many settings, the attributes belong to different organizations, making it unrealistic to expect that a single entity manage all of them. In the centralized setting, this motivated the notion of multi-authority ABE, where multiple independent authorities control their individual set of attributes. Access policies are then defined over attributes across multiple authorities.</p>
+                  <p>In this work, we introduce multi-authority registered ABE, where multiple (independent) key curators each manage their individual sets of attributes. Users can register their public keys with any key curator, and access policies can be defined over attributes from multiple key curators. Multi-authority registered ABE combines the trustless nature of registered ABE with the decentralized nature of multi-authority ABE.</p>
+                  <p>We start by constructing a multi-authority registered ABE scheme from composite-order pairing groups. This scheme supports an a priori bounded number of users and access policies that can be represented by a linear secret sharing scheme (which includes monotone Boolean formulas). Our construction relies on a careful integration of ideas from pairing-based registered ABE and multi-authority ABE schemes. We also construct a multi-authority registered ABE scheme that supports an unbounded number of users and arbitrary monotone policies using indistinguishability obfuscation (and function-binding hash functions).</p>
+                </div>
+              </details>
+            </li>
+          </ol>
+        </section>
+        <section class="paper-group" aria-labelledby="year-2024">
+          <h3 id="year-2024">2024</h3>
+          <ol class="papers" reversed start="11">
+            <li>
+              <h4>Dynamic Collusion Functional Encryption and Multi-Authority Attribute-Based Encryption</h4>
+              <p class="authors"><a href="https://pages.cs.wisc.edu/~rishab/">Rishab Goyal</a>, <a href="https://sites.google.com/view/rachit-garg/">Rachit Garg</a>, George Lu</p>
+              <p class="paper-meta"><span class="venue">PKC 2024</span><a href="https://eprint.iacr.org/2024/1238">Paper</a><a href="https://eprint.iacr.org/2022/330" title="A Simple and Generic Approach to Dynamic Collusion Model">Older version</a></p>
+              <details class="abstract">
+                <summary>Abstract</summary>
+                <div class="abstract-text">
+                  <p>Functional Encryption (FE) is a powerful notion of encryption which enables computations and partial message recovery of encrypted data. In FE, each decryption key is associated with a function <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi></mrow><annotation encoding="application/x-tex">f</annotation></semantics></math> such that decryption recovers the function evaluation <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">f(m)</annotation></semantics></math> from an encryption of <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math>. Informally, security states that a user with access to function keys <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="sans-serif">s</mi><mi mathvariant="sans-serif">k</mi></mrow><msub><mi>f</mi><mn>1</mn></msub></msub><mo separator="true">,</mo><msub><mrow><mi mathvariant="sans-serif">s</mi><mi mathvariant="sans-serif">k</mi></mrow><msub><mi>f</mi><mn>2</mn></msub></msub><mo separator="true">,</mo><mo>…</mo></mrow><annotation encoding="application/x-tex">\mathsf{sk}_{f_1}, \mathsf{sk}_{f_2}, \ldots</annotation></semantics></math> (and so on) can only learn <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mn>1</mn></msub><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><msub><mi>f</mi><mn>2</mn></msub><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><mo>…</mo></mrow><annotation encoding="application/x-tex">f_1(m), f_2(m), \ldots</annotation></semantics></math> (and so on) but nothing more about the message. The system is said to be <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math>-bounded collusion resistant if the security holds as long as an adversary gets access to at most <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mi>q</mi><mo stretchy="false">(</mo><mi>λ</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">q = q(\lambda)</annotation></semantics></math> decryption keys. In the last decade, numerous works have proposed many FE constructions from a wide array of algebraic and general cryptographic assumptions, and proved their security in the bounded collusion model.</p>
+                  <p>However, until very recently, all these works studied bounded collusion resistance in a "static model", where the collusion bound <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math> was a global system parameter. While the static collusion model led to great research progress in the community, it has many major drawbacks. Very recently, Agrawal et al. (Crypto 2021) and Garg et al. (Eurocrypt 2022) independently introduced the "dynamic model" for bounded collusion resistance, where the collusion bound <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math> was a fluid parameter that was not globally set but only chosen by each encryptor. The dynamic collusion model enabled harnessing the many virtues of the static collusion model, while avoiding its various drawbacks.</p>
+                  <p>In this work, we give a simple and generic approach to upgrade any scheme from the static collusion model to the dynamic collusion model. Our result captures all existing results in the dynamic model in the form of a single unified framework, and also gives new results as simple corollaries with a lot more potential in the future. An interesting artifact of our result is that it gives a generic way to match existing lower bounds in functional encryption.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <h4>Reducing the CRS Size in Registered ABE Systems</h4>
+              <p class="authors"><a href="https://sites.google.com/view/rachit-garg/">Rachit Garg</a>, George Lu, <a href="https://www.cs.utexas.edu/~bwaters/">Brent Waters</a>, <a href="https://www.cs.utexas.edu/~dwu4/">David Wu</a></p>
+              <p class="paper-meta"><span class="venue">Crypto 2024</span><a href="https://eprint.iacr.org/2024/749">Paper</a></p>
+              <details class="abstract">
+                <summary>Abstract</summary>
+                <div class="abstract-text">
+                  <p>Attribute-based encryption (ABE) is a generalization of public-key encryption that enables fine-grained access control to encrypted data. In (ciphertext-policy) ABE, a central trusted authority issues decryption keys for attributes <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math> to users. In turn, ciphertexts are associated with a decryption policy <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">P</mi></mrow><annotation encoding="application/x-tex">\mathcal{P}</annotation></semantics></math>. Decryption succeeds and recovers the encrypted message whenever <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">P</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\mathcal{P}(x) = 1</annotation></semantics></math>. Recently, Hohenberger, Lu, Waters, and Wu (Eurocrypt 2023) introduced the notion of registered ABE, which is an ABE scheme without a trusted central authority. Instead, users generate their own public/secret keys (just like in public-key encryption) and then register their keys (and attributes) with a key curator. The key curator is a transparent and untrusted entity.</p>
+                  <p>Currently, the best pairing-based registered ABE schemes support monotone Boolean formulas and an a priori bounded number of users <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi></mrow><annotation encoding="application/x-tex">L</annotation></semantics></math>. A major limitation of existing schemes is that they require a (structured) common reference string (CRS) of size <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>L</mi><mn>2</mn></msup><mo>⋅</mo><mi mathvariant="normal">∣</mi><mi mathvariant="script">U</mi><mi mathvariant="normal">∣</mi></mrow><annotation encoding="application/x-tex">L^2 \cdot |\mathcal{U}|</annotation></semantics></math> where <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∣</mi><mi mathvariant="script">U</mi><mi mathvariant="normal">∣</mi></mrow><annotation encoding="application/x-tex">|\mathcal{U}|</annotation></semantics></math> is the size of the attribute universe. In other words, the size of the CRS scales quadratically with the number of users and multiplicatively with the size of the attribute universe. The large CRS makes these schemes expensive in practice and limited to a small number of users and a small universe of attributes.</p>
+                  <p>In this work, we give two ways to reduce the CRS size in pairing-based registered ABE schemes. First, we introduce a combinatoric technique based on progression-free sets that enables registered ABE for the same class of policies but with a CRS whose size is sub-quadratic in the number of users. Asymptotically, we obtain a scheme where the CRS size is nearly linear in the number of users <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi></mrow><annotation encoding="application/x-tex">L</annotation></semantics></math> (i.e., <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>L</mi><mrow><mn>1</mn><mo>+</mo><mi>o</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup></mrow><annotation encoding="application/x-tex">L^{1 + o(1)}</annotation></semantics></math>). If we take a more concrete-efficiency-oriented focus, we can instantiate our framework to obtain a construction with a CRS of size <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>L</mi><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mn>3</mn></mrow></msup><mo>≈</mo><msup><mi>L</mi><mn>1.6</mn></msup></mrow><annotation encoding="application/x-tex">L^{\log_2 3} \approx L^{1.6}</annotation></semantics></math>. For instance, in a scheme for 100,000 users, our approach reduces the CRS by a factor of over <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>115</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">115\times</annotation></semantics></math> compared to previous approaches (and without incurring any overhead in encryption/decryption time). Our second approach for reducing the CRS size is to rely on a partitioning-based argument when arguing security of the registered ABE scheme. Previous approaches took a dual-system approach. Using a partitioning-based argument yields a registered ABE scheme where the size of the CRS is independent of the size of the attribute universe. The cost is the resulting scheme satisfies a weaker notion of static security. Our techniques for reducing the CRS size can be combined, and taken together, we obtain a pairing-based registered ABE scheme that supports monotone Boolean formulas with a CRS size of <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>L</mi><mrow><mn>1</mn><mo>+</mo><mi>o</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup></mrow><annotation encoding="application/x-tex">L^{1 + o(1)}</annotation></semantics></math>. Notably, this is the first pairing-based registered ABE scheme that does not require imposing a bound on the size of the attribute universe during setup time.</p>
+                  <p>As an additional application, we also show how to apply our techniques based on progression-free sets to the batch argument (BARG) for <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="sans-serif">N</mi><mi mathvariant="sans-serif">P</mi></mrow><annotation encoding="application/x-tex">\mathsf{NP}</annotation></semantics></math> scheme of Waters and Wu (Crypto 2022) to obtain a scheme with a nearly-linear CRS without needing to rely on non-black-box bootstrapping techniques.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <h4>Limits on the Power of Prime-Order Groups: Separating Q-Type from Static Assumptions</h4>
+              <p class="authors">George Lu, <a href="https://mzhandry.github.io/">Mark Zhandry</a></p>
+              <p class="paper-meta"><span class="venue">Crypto 2024</span><a href="https://eprint.iacr.org/2024/993">Paper</a></p>
+              <details class="abstract">
+                <summary>Abstract</summary>
+                <div class="abstract-text">
+                  <p>Subgroup decision techniques on cryptographic groups and pairings have been critical for numerous applications. Originally conceived in the composite-order setting, there is a large body of work showing how to instantiate subgroup decision techniques in the prime-order setting as well. In this work, we demonstrate the first barrier to this research program, by demonstrating an important setting where composite-order techniques cannot be replicated in the prime-order setting.</p>
+                  <p>In particular, we focus on the case of <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math>-type assumptions, which are ubiquitous in group- and pairing-based cryptography, but unfortunately are less desirable than the more well-understood static assumptions. Subgroup decision techniques have had great success in removing <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math>-type assumptions, even allowing <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math>-type assumptions to be generically based on static assumptions on composite-order groups. Our main result shows that the same likely does not hold in the prime order setting. Namely, we show that a large class of <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math>-type assumptions, including the security definition of a number of cryptosystems, cannot be proven secure in a black box way from any static assumption.</p>
+                </div>
+              </details>
+            </li>
+          </ol>
+        </section>
+        <section class="paper-group" aria-labelledby="year-2023">
+          <h3 id="year-2023">2023</h3>
+          <ol class="papers" reversed start="8">
+            <li>
+              <h4>Realizing Flexible Broadcast Encryption: How to Broadcast to a Public-Key Directory</h4>
+              <p class="authors"><a href="https://sites.google.com/view/rachit-garg/">Rachit Garg</a>, George Lu, <a href="https://www.cs.utexas.edu/~bwaters/">Brent Waters</a>, <a href="https://www.cs.utexas.edu/~dwu4/">David Wu</a></p>
+              <p class="paper-meta"><span class="venue">ACM CCS 2023</span><a href="https://eprint.iacr.org/2023/1583">Paper</a></p>
+              <details class="abstract">
+                <summary>Abstract</summary>
+                <div class="abstract-text">
+                  <p>Suppose a user wants to broadcast an encrypted message to <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math> recipients. With public-key encryption, the sender would construct <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math> different ciphertexts, one for each recipient. The size of the broadcasted message then scales linearly with <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math>. A natural question is whether the sender can encrypt the message with a ciphertext whose size scales sublinearly with the number of recipients.</p>
+                  <p>Broadcast encryption offers one solution to this problem, but at the cost of introducing a central trusted party who issues keys to different users (and correspondingly, has the ability to decrypt all ciphertexts). Recently, several works have introduced notions like distributed broadcast encryption and flexible broadcast encryption, which combine the decentralized, trustless model of traditional public-key encryption with the efficiency guarantees of broadcast encryption. In the specific case of a flexible broadcast encryption scheme, users generate their own public/private keys and can then post their public key in any public-key directory. Subsequently, a user can encrypt to an arbitrary set of user public keys with a ciphertext whose size scales polylogarithmically with the number of public keys in the broadcast set. A distributed broadcast encryption scheme is a more restrictive primitive where each public key is also associated with an index, and one can only encrypt to a set of public keys corresponding to different indices.</p>
+                  <p>In this work, we introduce a generic compiler that takes any distributed broadcast encryption scheme and produces a flexible broadcast encryption scheme. Moreover, whereas existing concretely-efficient constructions of distributed broadcast encryption have public keys whose size scales with the maximum number of users in the system, our resulting flexible broadcast encryption scheme has the appealing property that the size of each public key scales with the size of the maximum broadcast set.</p>
+                  <p>We provide an implementation of the flexible broadcast encryption scheme obtained by applying our compiler to the distributed broadcast encryption scheme of Kolonelos, Malavolta, and Wee (ASIACRYPT 2023). With our scheme, a sender can encrypt a 128-bit symmetric key to a set of over 1000 recipients (from a directory with a million users) with a 2 KB ciphertext. This is 16<math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>×</mo></mrow><annotation encoding="application/x-tex">\times</annotation></semantics></math> smaller than separately encrypting to each user using standard ElGamal encryption. The cost is that the user public keys in flexible broadcast encryption are much larger (50 KB) compared to standard ElGamal public keys (32 bytes). Compared to the similarly-instantiated distributed broadcast encryption scheme, we achieve a 32<math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>×</mo></mrow><annotation encoding="application/x-tex">\times</annotation></semantics></math> reduction in the user's public key size (50 KB vs. 1.6 MB) without changing the ciphertext size. Thus, flexible broadcast encryption provides an efficient way to encrypt messages to large groups of users at the cost of larger individual public keys (relative to vanilla public-key encryption).</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <h4>Registered Attribute-Based Encryption</h4>
+              <p class="authors"><a href="https://www.cs.jhu.edu/~susan/">Susan Hohenberger</a>, George Lu, <a href="https://www.cs.utexas.edu/~bwaters/">Brent Waters</a>, <a href="https://www.cs.utexas.edu/~dwu4/">David Wu</a></p>
+              <p class="paper-meta"><span class="venue">Eurocrypt 2023</span><a href="https://eprint.iacr.org/2022/1500">Paper</a><a href="https://docs.google.com/presentation/d/18PlvSPLiiHaQIQT5OtPqgQCycW8qO5_l/edit?usp=sharing&amp;ouid=117040753417875880021&amp;rtpof=true&amp;sd=true">Slides</a></p>
+              <details class="abstract">
+                <summary>Abstract</summary>
+                <div class="abstract-text">
+                  <p>Attribute-based encryption (ABE) generalizes public-key encryption and enables fine-grained control to encrypted data. However, ABE upends the traditional trust model of public-key encryption by requiring a single trusted authority to issue decryption keys. If an adversary compromises the central authority and exfiltrates its secret key, then the adversary can decrypt every ciphertext in the system.</p>
+                  <p>This work introduces registered ABE, a primitive that allows users to generate secret keys on their own and then register the associated public key with a "key curator" along with their attributes. The key curator aggregates the public keys from the different users into a single compact master public key. To decrypt, users occasionally need to obtain helper decryption keys from the key curator which they combine with their own secret keys. We require that the size of the aggregated public key, the helper decryption keys, the ciphertexts, as well as the encryption/decryption times to be polylogarithmic in the number of registered users. Moreover, the key curator is entirely transparent and maintains no secrets. Registered ABE generalizes the notion of registration-based encryption (RBE) introduced by Garg et al. (TCC 2018), who focused on the simpler setting of identity-based encryption.</p>
+                  <p>We construct a registered ABE scheme that supports an a priori bounded number of users and policies that can be described by a linear secret sharing scheme (e.g., monotone Boolean formulas) from assumptions on composite-order pairing groups. Our approach deviates sharply from previous techniques for constructing RBE and only makes black-box use of cryptography. All existing RBE constructions (a weaker notion than registered ABE) rely on heavy non-black-box techniques. The encryption and decryption costs of our construction are comparable to those of vanilla pairing-based ABE. Two limitations of our scheme are that it requires a structured reference string whose size scales quadratically with the number of users (and linearly with the size of the attribute universe) and the running time of registration scales linearly with the number of users.</p>
+                  <p>Finally, as a feasibility result, we construct a registered ABE scheme that supports general policies and an arbitrary number of users from indistinguishability obfuscation and somewhere statistically binding hash functions.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <h4>On Non-uniform Security for Black-Box Non-interactive CCA Commitments</h4>
+              <p class="authors"><a href="https://sites.google.com/view/rachit-garg/">Rachit Garg</a>, <a href="https://dakshitakhurana.com/">Dakshita Khurana</a>, George Lu, <a href="https://www.cs.utexas.edu/~bwaters/">Brent Waters</a></p>
+              <p class="paper-meta"><span class="venue">Eurocrypt 2023</span><a href="https://eprint.iacr.org/2022/1032">Paper</a></p>
+              <details class="abstract">
+                <summary>Abstract</summary>
+                <div class="abstract-text">
+                  <p>We obtain a black-box construction of non-interactive CCA commitments against non-uniform adversaries. This makes black-box use of an appropriate base commitment scheme for small tag spaces, variants of sub-exponential hinting PRG (Koppula and Waters, Crypto 2019) and variants of keyless sub-exponentially collision-resistant hash function with security against non-uniform adversaries (Bitansky, Kalai and Paneth, STOC 2018 and Bitansky and Lin, TCC 2018).</p>
+                  <p>All prior works on non-interactive non-malleable or CCA commitments without setup first construct a "base" scheme for a relatively small identity/tag space, and then build a tag amplification compiler to obtain commitments for an exponential-sized space of identities. Prior black-box constructions either add multiple rounds of interaction (Goyal, Lee, Ostrovsky and Visconti, FOCS 2012) or only achieve security against uniform adversaries (Garg, Khurana, Lu and Waters, Eurocrypt 2021).</p>
+                  <p>Our key technical contribution is a novel tag amplification compiler for CCA commitments that replaces the non-interactive proof of consistency required in prior work. Our construction satisfies the strongest known definition of non-malleability, i.e., CCA2 (chosen commitment attack) security. In addition to only making black-box use of the base scheme, our construction replaces sub-exponential NIWIs with sub-exponential hinting PRGs, which can be obtained based on assumptions such as (sub-exponential) CDH or LWE.</p>
+                </div>
+              </details>
+            </li>
+          </ol>
+        </section>
+        <section class="paper-group" aria-labelledby="year-2022">
+          <h3 id="year-2022">2022</h3>
+          <ol class="papers" reversed start="5">
+            <li>
+              <h4>How to Sample a Discrete Gaussian (and more) from a Random Oracle</h4>
+              <p class="authors">George Lu, <a href="https://www.cs.utexas.edu/~bwaters/">Brent Waters</a></p>
+              <p class="paper-meta"><span class="venue">TCC 2022</span><a href="https://eprint.iacr.org/2022/1227">Paper</a><a href="https://docs.google.com/presentation/d/1FcCawnIm8aki7WrE5at1jkJMrrof_vyz/edit#slide=id.p1">Slides</a></p>
+              <details class="abstract">
+                <summary>Abstract</summary>
+                <div class="abstract-text">
+                  <p>The random oracle methodology is central to the design  of many practical cryptosystems. A common challenge faced in several systems is the need to have a random oracle that outputs from a structured distribution <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">D</mi></mrow><annotation encoding="application/x-tex">\mathcal{D}</annotation></semantics></math>, even though most heuristic implementations such as SHA-3 are best suited for outputting bitstrings.</p>
+                  <p>Our work explores the problem of sampling from discrete Gaussian (and related) distributions in a manner that they can be programmed into random oracles. We make the following contributions:</p>
+                  <ul>
+                    <li>We provide a definitional framework for our results. We say that a sampling algorithm <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="sans-serif">S</mi><mi mathvariant="sans-serif">a</mi><mi mathvariant="sans-serif">m</mi><mi mathvariant="sans-serif">p</mi><mi mathvariant="sans-serif">l</mi><mi mathvariant="sans-serif">e</mi></mrow><annotation encoding="application/x-tex">\mathsf{Sample}</annotation></semantics></math> for a distribution is explainable if there exists an algorithm <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="sans-serif">E</mi><mi mathvariant="sans-serif">x</mi><mi mathvariant="sans-serif">p</mi><mi mathvariant="sans-serif">l</mi><mi mathvariant="sans-serif">a</mi><mi mathvariant="sans-serif">i</mi><mi mathvariant="sans-serif">n</mi></mrow><annotation encoding="application/x-tex">\mathsf{Explain}</annotation></semantics></math> where, for a <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math> in the domain, we have that <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="sans-serif">E</mi><mi mathvariant="sans-serif">x</mi><mi mathvariant="sans-serif">p</mi><mi mathvariant="sans-serif">l</mi><mi mathvariant="sans-serif">a</mi><mi mathvariant="sans-serif">i</mi><mi mathvariant="sans-serif">n</mi></mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>→</mo><mi>r</mi><mo>∈</mo><mo stretchy="false">{</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><msup><mo stretchy="false">}</mo><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">\mathsf{Explain}(x) \rightarrow r \in \{0,1\}^n</annotation></semantics></math> such that <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="sans-serif">S</mi><mi mathvariant="sans-serif">a</mi><mi mathvariant="sans-serif">m</mi><mi mathvariant="sans-serif">p</mi><mi mathvariant="sans-serif">l</mi><mi mathvariant="sans-serif">e</mi></mrow><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo><mo>=</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">\mathsf{Sample}(r)=x</annotation></semantics></math>. Moreover, if <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math> is sampled from <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">D</mi></mrow><annotation encoding="application/x-tex">\mathcal{D}</annotation></semantics></math> the explained distribution is statistically close to choosing <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math> uniformly at random. We consider a variant of this definition that allows the statistical closeness to be a "precision parameter” given to the <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="sans-serif">E</mi><mi mathvariant="sans-serif">x</mi><mi mathvariant="sans-serif">p</mi><mi mathvariant="sans-serif">l</mi><mi mathvariant="sans-serif">a</mi><mi mathvariant="sans-serif">i</mi><mi mathvariant="sans-serif">n</mi></mrow><annotation encoding="application/x-tex">\mathsf{Explain}</annotation></semantics></math> algorithm. We show that sampling algorithms which satisfy our “explainability” property can be programmed as a random oracle.</li>
+                    <li>We provide a simple algorithm for explaining <em>any</em> sampling algorithm that works over distributions with polynomial sized ranges. This includes discrete Gaussians with small standard deviations.</li>
+                    <li>We show how to transform a (not necessarily explainable) sampling algorithm <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="sans-serif">S</mi><mi mathvariant="sans-serif">a</mi><mi mathvariant="sans-serif">m</mi><mi mathvariant="sans-serif">p</mi><mi mathvariant="sans-serif">l</mi><mi mathvariant="sans-serif">e</mi></mrow><annotation encoding="application/x-tex">\mathsf{Sample}</annotation></semantics></math> for a distribution into a new <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mi mathvariant="sans-serif">S</mi><mi mathvariant="sans-serif">a</mi><mi mathvariant="sans-serif">m</mi><mi mathvariant="sans-serif">p</mi><mi mathvariant="sans-serif">l</mi><mi mathvariant="sans-serif">e</mi></mrow><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup></mrow><annotation encoding="application/x-tex">\mathsf{Sample}&#x27;</annotation></semantics></math> that is explainable. The requirements for doing this is that (1) the probability density function is efficiently computable (2) it is possible to efficiently uniformly sample from all elements that have a probability density above a given threshold <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math>, showing the equivalence of random oracles to these distributions and random oracles to uniform bitstrings. This includes a large class of distributions, including all discrete Gaussians.</li>
+                    <li>A potential drawback of the previous approach is that the transformation requires an additional computation of the density function. We provide a more customized approach that shows the Miccancio-Walter discrete Gaussian sampler is explainable as is. This suggests that other discrete Gaussian samplers in a similar vein might also be explainable as is.</li>
+                  </ul>
+                </div>
+              </details>
+            </li>
+            <li>
+              <h4>Dynamic Collusion Bounded Functional Encryption from Identity-Based Encryption</h4>
+              <p class="authors"><a href="https://sites.google.com/view/rachit-garg/">Rachit Garg</a>, <a href="https://pages.cs.wisc.edu/~rishab/">Rishab Goyal</a>, George Lu, <a href="https://www.cs.utexas.edu/~bwaters/">Brent Waters</a></p>
+              <p class="paper-meta"><span class="venue">Eurocrypt 2022</span><a href="https://eprint.iacr.org/2021/847">Paper</a><a href="https://docs.google.com/presentation/d/1FcCawnIm8aki7WrE5at1jkJMrrof_vyz/edit#slide=id.p1">Slides</a><span><a href="https://drive.google.com/file/d/17laAzdFL2FhtTjspPCMeHxtpnSNPtg52/view">Video</a> <span class="credit">(prepared by Rishab Goyal)</span></span></p>
+              <details class="abstract">
+                <summary>Abstract</summary>
+                <div class="abstract-text">
+                  <p>Functional Encryption is a powerful notion of encryption in which each decryption key is associated with a function <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi></mrow><annotation encoding="application/x-tex">f</annotation></semantics></math> such that decryption recovers the function evaluation <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">f(m)</annotation></semantics></math>. Informally, security states that a user with access to function keys <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="sans-serif">s</mi><mi mathvariant="sans-serif">k</mi></mrow><msub><mi>f</mi><mn>1</mn></msub></msub><mo separator="true">,</mo><msub><mrow><mi mathvariant="sans-serif">s</mi><mi mathvariant="sans-serif">k</mi></mrow><msub><mi>f</mi><mn>2</mn></msub></msub><mo separator="true">,</mo><mo>…</mo></mrow><annotation encoding="application/x-tex">\mathsf{sk}_{f_1}, \mathsf{sk}_{f_2}, \ldots</annotation></semantics></math> (and so on) can only learn <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mn>1</mn></msub><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><msub><mi>f</mi><mn>2</mn></msub><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><mo>…</mo></mrow><annotation encoding="application/x-tex">f_1(m), f_2(m), \ldots</annotation></semantics></math> (and so on) but nothing more about the message. The system is said to be <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math>-bounded collusion resistant if the security holds as long as an adversary gets access to at most <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mi>q</mi><mo stretchy="false">(</mo><mi>λ</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">q = q(\lambda)</annotation></semantics></math> function keys. A major drawback of such "statically" bounded collusion systems is that the collusion bound <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math> must be declared at setup time and is fixed for the entire lifetime of the system.</p>
+                  <p>We initiate the study of "dynamically" bounded collusion resistant functional encryption systems which provide more flexibility in terms of selecting the collusion bound, while reaping the benefits of statically bounded collusion FE systems (such as quantum resistance, simulation security, and general assumptions). Briefly, the virtues of a dynamically bounded scheme can be summarized as:</p>
+                  <p>(i) [Fine-grained individualized selection.] It lets each encryptor select the collusion bound by weighing the trade-off between performance overhead and the amount of collusion resilience.</p>
+                  <p>(ii) [Evolving encryption strategies.] Since the system is no longer tied to a single collusion bound, thus it allows to dynamically adjust the desired collusion resilience based on any number of evolving factors such as the age of the system, or a number of active users, etc.</p>
+                  <p>(iii) [Ease and simplicity of updatability.] None of the system parameters have to be updated when adjusting the collusion bound. That is, the same key <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="sans-serif">s</mi><mi mathvariant="sans-serif">k</mi></mrow><mi>f</mi></msub></mrow><annotation encoding="application/x-tex">\mathsf{sk}_f</annotation></semantics></math> can be used to decrypt ciphertexts for collusion bound <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">q = 2</annotation></semantics></math> as well as <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><msup><mn>2</mn><mi>λ</mi></msup></mrow><annotation encoding="application/x-tex">q = 2^\lambda</annotation></semantics></math>.</p>
+                  <p>We construct such a dynamically bounded functional encryption scheme for the class of all polynomial-size circuits under the general assumption of Identity-Based Encryption.</p>
+                </div>
+              </details>
+            </li>
+          </ol>
+        </section>
+        <section class="paper-group" aria-labelledby="year-2021">
+          <h3 id="year-2021">2021</h3>
+          <ol class="papers" reversed start="3">
+            <li>
+              <h4>Black-Box Non-Interactive Non-Malleable Commitments</h4>
+              <p class="authors"><a href="https://sites.google.com/view/rachit-garg/">Rachit Garg</a>, <a href="https://dakshitakhurana.com/">Dakshita Khurana</a>, George Lu, <a href="https://www.cs.utexas.edu/~bwaters/">Brent Waters</a></p>
+              <p class="paper-meta"><span class="venue">Eurocrypt 2021</span><a href="https://eprint.iacr.org/2020/1197">Paper</a><a href="https://docs.google.com/presentation/d/1FFJoZs38iGjXk8siLxVW0wXxvGzdIT-J/edit?usp=sharing&amp;ouid=109735344932629282317&amp;rtpof=true&amp;sd=true">Slides</a><span><a href="https://www.youtube.com/watch?v=f_iz5H1RQZI">Video</a> <span class="credit">(prepared by Rachit Garg)</span></span></p>
+              <details class="abstract">
+                <summary>Abstract</summary>
+                <div class="abstract-text">
+                  <p>There has been recent exciting progress on building non-interactive non-malleable commitments from judicious assumptions. All proposed approaches proceed in two steps. First, obtain simple "base” commitment schemes for very small tag/identity spaces based on a various sub-exponential hardness assumptions. Next, assuming sub-exponential non-interactive witness indistinguishable proofs (NIWIs), and variants of keyless collision resistant hash functions, construct non-interactive compilers that convert tag-based non-malleable commitments for a small tag space into tag-based non-malleable commitments for a larger tag space. We propose the first black-box construction of non-interactive non-malleable commitments. Our key technical contribution is a novel way of implementing the non-interactive proof of consistency required by the tag amplification process. Prior to our work, the only known approach to tag amplification without setup and with black-box use of the base scheme (Goyal, Lee, Ostrovsky and Visconti, FOCS 2012) added multiple rounds of interaction. Our construction satisfies the strongest known definition of non-malleability, i.e., CCA (chosen commitment attack) security. In addition to being black-box, our approach dispenses with the need for sub-exponential NIWIs, that was common to all prior work. Instead of NIWIs, we rely on sub-exponential hinting PRGs which can be obtained based on a broad set of assumptions such as sub-exponential CDH or LWE.</p>
+                </div>
+              </details>
+            </li>
+          </ol>
+        </section>
+        <section class="paper-group" aria-labelledby="year-2020">
+          <h3 id="year-2020">2020</h3>
+          <ol class="papers" reversed start="2">
+            <li>
+              <h4>New Techniques in Replica Encodings with Client Setup</h4>
+              <p class="authors"><a href="https://sites.google.com/view/rachit-garg/">Rachit Garg</a>, George Lu, <a href="https://www.cs.utexas.edu/~bwaters/">Brent Waters</a></p>
+              <p class="paper-meta"><span class="venue">TCC 2020</span><a href="https://eprint.iacr.org/2020/617">Paper</a><a href="https://docs.google.com/presentation/d/1ZwynNbDHughVGhDFezjqKiBa0suy7r5J/edit?usp=sharing&amp;ouid=117040753417875880021&amp;rtpof=true&amp;sd=true">Slides</a><a href="https://www.youtube.com/watch?v=2UPoRl9r3fc">Video</a></p>
+              <details class="abstract">
+                <summary>Abstract</summary>
+                <div class="abstract-text">
+                  <p>A proof of replication system is a cryptographic primitive that allows a server (or group of servers) to prove to a client that it is dedicated to storing multiple copies or replicas of a file. Until recently, all such protocols required fined-grained timing assumptions on the amount of time it takes for a server to produce such replicas.</p>
+                  <p>Damgård, Ganesh, and Orlandi (CRYPTO” 19) proposed a novel notion that we will call proof of replication with client setup. Here, a client first operates with secret coins to generate the replicas for a file. Such systems do not inherently have to require fine-grained timing assumptions. At the core of their solution to building proofs of replication with client setup is an abstraction called replica encodings. Briefly, these comprise a private coin scheme where a client algorithm given a file <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math> can produce an encoding <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi></mrow><annotation encoding="application/x-tex">\sigma</annotation></semantics></math>. The encodings have the property that, given any encoding <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi></mrow><annotation encoding="application/x-tex">\sigma</annotation></semantics></math>, one can decode and retrieve the original file <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math>. Secondly, if a server has significantly less than <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>⋅</mo><mi mathvariant="normal">∣</mi><mi>m</mi><mi mathvariant="normal">∣</mi></mrow><annotation encoding="application/x-tex">n \cdot |m|</annotation></semantics></math> bit of storage, it cannot reproduce <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math> encodings.  The authors give a construction of encodings from ideal permutations and trapdoor functions.</p>
+                  <p>In this work, we make three central contributions: 1) Our first contribution is that we discover and demonstrate that the security argument put forth by DGO19 is fundamentally flawed. Briefly, the security argument makes assumptions on the attacker's storage behavior that does not capture general attacker strategies. We demonstrate this issue by constructing a trapdoor permutation which is secure assuming indistinguishability obfuscation, serves as a counterexample to their claim (for the parameterization stated). 2) In our second contribution we show that the DGO19 construction is actually secure in the ideal permutation model from any trapdoor permutation when parameterized correctly. In particular, when the number of rounds in the construction is equal to <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>⋅</mo><mi>n</mi><mo>⋅</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">\lambda \cdot n \cdot b</annotation></semantics></math> where <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi></mrow><annotation encoding="application/x-tex">\lambda</annotation></semantics></math> is the security parameter, <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math> is the number of replicas and <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math> is the number of blocks. To do so we build up a proof approach from the ground up that accounts for general attacker storage behavior where we create an analysis technique that we call “sequence-then-switch”. 3) Finally, we show a new construction that is provably secure in the random oracle (or random function) model. Thus requiring less structure on the ideal function.</p>
+                </div>
+              </details>
+            </li>
+          </ol>
+        </section>
+        <section class="paper-group" aria-labelledby="year-2017">
+          <h3 id="year-2017">2017</h3>
+          <ol class="papers" reversed start="1">
+            <li>
+              <h4>Performance Evaluation of Iterative Methods for Solving Robust Convex Quadratic Problems</h4>
+              <p class="authors"><a href="https://www.columbia.edu/~ck2945/">Christian Kroer</a>, <a href="https://namho-nguyen.github.io/">Nam Ho-Nguyen</a>, George Lu, <a href="https://www.andrew.cmu.edu/user/fkilinc/">Fatma Kılınç-Karzan</a></p>
+              <p class="paper-meta"><span class="venue">NeurIPS 2017 Workshop on Optimization</span><a href="https://opt-ml.org/oldopt/papers/OPT2017_paper_24.pdf">Paper</a></p>
+              <details class="abstract">
+                <summary>Abstract</summary>
+                <div class="abstract-text">
+                  <p>We investigate the practical performance of several recent iterative methods for solving robust convex optimization. In particular, we compare the performance of simple constraint generation to that of the more recent advances on incorporating regret minimization. We investigate the performance of these techniques on two robust convex quadratic problems: robust portfolio optimization and robust support vector machines (SVMs). For these problems, we identify how these recent iterative methods can be coupled with recent advances on solving trust region subproblem to achieve superior performance.</p>
+                </div>
+              </details>
+            </li>
+          </ol>
+        </section>
+      </div>
+    </section>
+
+    <section class="section" id="service" aria-labelledby="service-heading">
+      <h2 id="service-heading">Service</h2>
+      <div class="service-group">
+        <h3>Program committee</h3>
+        <ul class="service-list" role="list">
+          <li>Crypto 2027 (upcoming)</li>
+        </ul>
+      </div>
+      <div class="service-group">
+        <h3>External reviewer</h3>
+        <ul class="service-list" role="list">
+          <li><strong>2027:</strong> Eurocrypt</li>
+          <li><strong>2026:</strong> Eurocrypt, PKC, Crypto, TCC, Asiacrypt</li>
+          <li><strong>2025:</strong> Eurocrypt, PKC, Crypto, TCC, Asiacrypt</li>
+          <li><strong>2024:</strong> Eurocrypt, Asiacrypt, Indocrypt</li>
+          <li><strong>2023:</strong> Eurocrypt, FOCS</li>
+          <li><strong>2022:</strong> PKC, Crypto, TCC</li>
+          <li><strong>2021:</strong> PKC, TCC, Asiacrypt</li>
+          <li><strong>2020:</strong> Eurocrypt, TCC</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="contact" id="contact">
+    <div class="wrap">
+      <div>
+        <h2>Contact</h2>
+        <address>george dot lu at ntt dash research dot com</address>
+      </div>
+      <a class="back" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>
+</body>
+</html>
