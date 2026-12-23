@@ -205,9 +205,9 @@
               <details class="abstract">
                 <summary>Abstract</summary>
                 <div class="abstract-text">
-                  <p>Can binary codes approach Shannon capacity against computationally bounded adversaries when the encoder and decoder share only a public random seed? We give a standard-model construction achieving rates arbitrarily close to 1 − <var>H</var>(<var>p</var>), where <var>p</var> is the fraction of errors and <var>H</var> denotes binary entropy.</p>
-                  <p>For any constant 0 &lt; <var>p</var> &lt; 1/2, we obtain list decoding with polynomial list size from indistinguishability obfuscation and strongly robust public-key pseudorandom codes. For <var>p</var> &lt; 1/4, we obtain unique decoding under an additional subexponential hardness assumption on LWE, DDH, QR, or DCR.</p>
-                  <p>In the standard model, the adversary chooses the message before learning the seed and may then use the seed to choose the errors. In the random-oracle model, the adversary may choose both after seeing the seed.</p>
+                  <p>We study binary error-correcting codes capable of correcting all adversarial error patterns that can be efficiently generated in polynomial time. The goal is to correct a <var>p</var> &lt; 1/4 fraction of such errors with rate approaching the Shannon capacity 1 − <var>H</var>(<var>p</var>), where <var>H</var> is the binary entropy function. We consider seeded codes where the encoding and decoding procedures share a public random seed, but are otherwise deterministic. Several prior works showed that it is possible to beat information-theoretic bounds in this model, but they did not reach Shannon capacity. Lu, Silbak, and Wichs (CRYPTO '26) constructed secret-key and public-key codes achieving this rate, and gave a heuristic construction of seeded codes in the ideal obfuscation model, but left it open to obtain a standard-model scheme.</p>
+                  <p>In this work, we resolve this question. For every constant 0 &lt; <var>p</var> &lt; 1/2, we first construct such list-decodable codes with rate approaching 1 − <var>H</var>(<var>p</var>) and polynomial-size decoding lists, assuming indistinguishability obfuscation (iO) and strongly robust public-key pseudorandom codes. We instantiate the latter under variants of the McEliece assumption. For <var>p</var> &lt; 1/4, we then obtain unique decoding by additionally assuming the subexponential security of any one of LWE, DDH, QR, or DCR. These parameters are optimal. The above constructions achieve selective security: the message is selected before the public seed, but the errors may adaptively depend on the seed. In the random-oracle model, we obtain full adaptive security where the message can also depend on the seed.</p>
+                  <p>To successfully use iO, we needed to overcome several challenges by developing new technical tools of potentially independent interest. Firstly, we introduce and construct a new notion of puncturable pseudorandom codes. Secondly, we construct new types of evasive obfuscators from one-way functions for interesting predicates.</p>
                 </div>
               </details>
             </li>
@@ -229,12 +229,13 @@
               <details class="abstract">
                 <summary>Abstract</summary>
                 <div class="abstract-text">
-                  <p>In adaptively secure key-policy attribute-based encryption, an adversary can wait until it has seen the public key and obtained decryption keys for policies it chooses before selecting the challenge attribute. We achieve this security under polynomial hardness assumptions on lattices.</p>
+                  <p>Gorbunov, Vaikuntanathan and Wee (STOC 2013) constructed key-policy attribute-based encryption (ABE) for circuits from polynomially hard learning with errors (LWE). Their construction achieves selective security, which requires the adversary to commit to the challenge attribute before seeing the master public key. Adaptive security lets the adversary choose the attribute after seeing decryption keys for policies of its choice. Despite progress for restricted policy classes and weaker forms of adaptivity, adaptive security from polynomially hard LWE has remained open for even relatively weak policy classes, such as Boolean formulas.</p>
+                  <p>We construct adaptively secure key-policy ABE from polynomially hard lattice assumptions for:</p>
                   <ul>
-                    <li>For NC<sup>1</sup> circuits, we rely on plain learning with errors (LWE).</li>
-                    <li>For arbitrary polynomial-size Boolean circuits, we rely on succinct LWE.</li>
+                    <li>NC<sup>1</sup> circuits from plain LWE.</li>
+                    <li>General polynomial-size Boolean circuits from succinct LWE.</li>
                   </ul>
-                  <p>We adapt dual system encryption to lattices using algebraic functional tags. For NC<sup>1</sup>, the tags come from a randomized variant of linear secret sharing. For general circuits, they come from an algebraic form of adaptively secure garbling.</p>
+                  <p>Both results adapt Waters' dual system encryption methodology (CRYPTO 2009) to lattices. We introduce algebraic functional tags, a variant of the functional tags that Waters and Wichs (TCC 2024) used to obtain adaptive ABE from witness encryption. Our tags encode the short linear relations needed for dual Regev encryption. For NC<sup>1</sup> we construct them from a relaxation of linear secret sharing in which we randomize the sharing matrix. For general circuits we construct an algebraic variant of adaptively secure garbling.</p>
                 </div>
               </details>
             </li>
