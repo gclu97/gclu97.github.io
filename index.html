@@ -197,7 +197,47 @@
       <div class="archive">
         <section class="paper-group" aria-labelledby="manuscripts-heading">
           <h3 id="manuscripts-heading">Manuscripts</h3>
-          <ol class="papers" reversed start="2">
+          <ol class="papers" reversed>
+            <li>
+              <h4>Shannon Rate Seeded Codes from Indistinguishability Obfuscation</h4>
+              <p class="authors"><a href="https://ind-jesko.net/">Jesko Dujmovic</a>, George Lu, <a href="https://sites.google.com/view/jadsilbak/home">Jad Silbak</a>, <a href="https://www.ccs.neu.edu/home/wichs/">Daniel Wichs</a></p>
+              <p class="paper-meta"><span class="venue">Manuscript</span><a href="https://eprint.iacr.org/2026/3523">Paper</a></p>
+              <details class="abstract">
+                <summary>Abstract</summary>
+                <div class="abstract-text">
+                  <p>Can binary codes approach Shannon capacity against computationally bounded adversaries when the encoder and decoder share only a public random seed? We give a standard-model construction achieving rates arbitrarily close to 1 − <var>H</var>(<var>p</var>), where <var>p</var> is the fraction of errors and <var>H</var> denotes binary entropy.</p>
+                  <p>For any constant 0 &lt; <var>p</var> &lt; 1/2, we obtain list decoding with polynomial list size from indistinguishability obfuscation and strongly robust public-key pseudorandom codes. For <var>p</var> &lt; 1/4, we obtain unique decoding under an additional subexponential hardness assumption on LWE, DDH, QR, or DCR.</p>
+                  <p>In the standard model, the adversary chooses the message before learning the seed and may then use the seed to choose the errors. In the random-oracle model, the adversary may choose both after seeing the seed.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <h4>Leveled Fully Homomorphic Encryption from Sparse LPN</h4>
+              <p class="authors"><a href="https://www.cs.jhu.edu/~abhishek/">Abhishek Jain</a>, George Lu</p>
+              <p class="paper-meta"><span class="venue">Manuscript</span><a href="https://eprint.iacr.org/2026/3498">Paper</a><a href="https://hexagonmath.org/2612.05747">Hexagon</a></p>
+              <details class="abstract">
+                <summary>Abstract</summary>
+                <div class="abstract-text">
+                  <p>We construct leveled fully homomorphic encryption from the polynomial hardness of search sparse learning parity with noise.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <h4>Adaptively Secure Attribute-Based Encryption for NC<sup>1</sup> and General Circuits from Lattices</h4>
+              <p class="authors">George Lu</p>
+              <p class="paper-meta"><span class="venue">Manuscript</span><a href="https://eprint.iacr.org/2026/3474">Paper</a></p>
+              <details class="abstract">
+                <summary>Abstract</summary>
+                <div class="abstract-text">
+                  <p>In adaptively secure key-policy attribute-based encryption, an adversary can wait until it has seen the public key and obtained decryption keys for policies it chooses before selecting the challenge attribute. We achieve this security under polynomial hardness assumptions on lattices.</p>
+                  <ul>
+                    <li>For NC<sup>1</sup> circuits, we rely on plain learning with errors (LWE).</li>
+                    <li>For arbitrary polynomial-size Boolean circuits, we rely on succinct LWE.</li>
+                  </ul>
+                  <p>We adapt dual system encryption to lattices using algebraic functional tags. For NC<sup>1</sup>, the tags come from a randomized variant of linear secret sharing. For general circuits, they come from an algebraic form of adaptively secure garbling.</p>
+                </div>
+              </details>
+            </li>
             <li>
               <h4>Correlation Intractability from Satisfiability Compression</h4>
               <p class="authors">George Lu</p>
