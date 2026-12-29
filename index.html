@@ -73,7 +73,8 @@
     .venue { color: var(--accent); padding: .1rem .45rem; background: var(--panel); font: 650 .72rem/1.55 var(--mono); }
     .paper-meta a { font-weight: 650; }
     .credit { color: var(--muted); }
-    .abstract { margin-top: .3rem; font-size: .875rem; }
+    /* Keep summary markers and nested lists out of the reversed paper count. */
+    .abstract { contain: style; margin-top: .3rem; font-size: .875rem; }
     .abstract summary { width: fit-content; padding-block: .12rem; color: var(--accent); cursor: pointer; font-weight: 650; }
     .abstract summary:hover { text-decoration: underline; text-underline-offset: .24em; }
     .abstract-text { margin-top: .4rem; padding: .75rem 1rem; overflow-x: auto; border-left: 2px solid var(--line); background: var(--panel); }
@@ -197,7 +198,7 @@
       <div class="archive">
         <section class="paper-group" aria-labelledby="manuscripts-heading">
           <h3 id="manuscripts-heading">Manuscripts</h3>
-          <ol class="papers" reversed start="5">
+          <ol class="papers" reversed>
             <li>
               <h4>Shannon Rate Seeded Codes from Indistinguishability Obfuscation</h4>
               <p class="authors"><a href="https://ind-jesko.net/">Jesko Dujmovic</a>, George Lu, <a href="https://sites.google.com/view/jadsilbak/home">Jad Silbak</a>, <a href="https://www.ccs.neu.edu/home/wichs/">Daniel Wichs</a></p>
