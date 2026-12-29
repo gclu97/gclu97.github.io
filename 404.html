@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found · George Lu</title>
+  <style>
+    body { max-width: 38rem; margin: 12vh auto; padding: 0 1.5rem; background: #f8faff; color: #16243a; font: 1rem/1.65 system-ui, sans-serif; }
+    h1 { font: 2rem Georgia, serif; }
+    a { color: #234f83; text-underline-offset: .24em; }
+    @media (prefers-color-scheme: dark) {
+      body { background: #101821; color: #e8eff9; }
+      a { color: #9ecaff; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Page not found</h1>
+    <p>Looking for a paper? <a href="/#publications">Browse George Lu’s publications</a>.</p>
+  </main>
+  <script>
+    // Only the PDFs published before the move had flat URLs.
+    const folders = {
+      '2026-3523': '2026-shannon-rate-seeded-codes',
+      '2026-3498': '2026-leveled-fhe-from-sparse-lpn',
+      '2026-3474': '2026-adaptive-abe-from-lattices',
+      '2026-3210': '2026-correlation-intractability',
+      '2026-3052': '2026-distributed-garbling',
+      '2026-3142': '2026-hardness-amplification-counterexamples',
+      '2026-1221': '2026-shannon-capacity',
+      '2025-2308': '2026-succinct-garbled-circuits',
+      '2025-1877': '2025-binary-codes',
+      '2025-850': '2025-succinct-secret-sharing',
+      '2024-1663': '2025-statistical-zaps',
+      '2025-1014': '2025-adaptive-secret-sharing',
+      '2025-1279': '2025-multi-authority-registered-abe',
+      '2024-1238': '2024-dynamic-collusion-fe-and-multi-authority-abe',
+      '2022-330': '2024-dynamic-collusion-fe-and-multi-authority-abe',
+      '2024-749': '2024-registered-abe-crs-size',
+      '2024-993': '2024-prime-order-groups',
+      '2023-1583': '2023-flexible-broadcast-encryption',
+      '2022-1500': '2023-registered-abe',
+      '2022-1032': '2023-non-uniform-cca-commitments',
+      '2022-1227': '2022-discrete-gaussian-sampling',
+      '2021-847': '2022-dynamic-collusion-bounded-fe',
+      '2020-1197': '2021-black-box-non-malleable-commitments',
+      '2020-617': '2020-replica-encodings',
+      'opt-2017-24': '2017-robust-convex-quadratic-problems',
+    };
+    const match = /^\/papers\/([\d-]+|opt-2017-24)\.pdf$/.exec(location.pathname);
+    if (match && folders[match[1]]) {
+      const id = match[1];
+      location.replace(`/papers/${folders[id]}/${id}.pdf` + location.search + location.hash);
+    }
+  </script>
+</body>
+</html>
