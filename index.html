@@ -107,6 +107,16 @@
     }
   </style>
   <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Work from the oldest year forward, counting only top-level papers.
+      const years = document.querySelectorAll('.archive [aria-labelledby^="year-"] > .papers');
+      let total = 0;
+      for (const list of Array.from(years).reverse()) {
+        total += list.querySelectorAll(':scope > li').length;
+        list.start = total;
+      }
+    });
+
     (() => {
       const key = 'george-lu-theme';
       const root = document.documentElement;
@@ -280,7 +290,7 @@
         </section>
         <section class="paper-group" aria-labelledby="year-2026">
           <h3 id="year-2026">2026</h3>
-          <ol class="papers" reversed start="19">
+          <ol class="papers" reversed>
             <li>
               <h4>Counterexamples to Hardness Amplification of Inefficiently Verifiable Puzzles and NIZK Soundness</h4>
               <p class="authors">Manu Kondapaneni, George Lu, <a href="https://lakyah.com/">LaKyah Tyner</a>, <a href="https://www.ccs.neu.edu/home/wichs/">Daniel Wichs</a></p>
@@ -338,7 +348,7 @@
         </section>
         <section class="paper-group" aria-labelledby="year-2025">
           <h3 id="year-2025">2025</h3>
-          <ol class="papers" reversed start="16">
+          <ol class="papers" reversed>
             <li>
               <h4>Binary Codes for Computationally Bounded Errors Under Standard Crypto Assumptions</h4>
               <p class="authors">George Lu, <a href="https://sites.google.com/view/jadsilbak/home">Jad Silbak</a>, <a href="https://www.ccs.neu.edu/home/wichs/">Daniel Wichs</a></p>
@@ -405,7 +415,7 @@
         </section>
         <section class="paper-group" aria-labelledby="year-2024">
           <h3 id="year-2024">2024</h3>
-          <ol class="papers" reversed start="11">
+          <ol class="papers" reversed>
             <li>
               <h4>Dynamic Collusion Functional Encryption and Multi-Authority Attribute-Based Encryption</h4>
               <p class="authors"><a href="https://pages.cs.wisc.edu/~rishab/">Rishab Goyal</a>, <a href="https://sites.google.com/view/rachit-garg/">Rachit Garg</a>, George Lu</p>
@@ -449,7 +459,7 @@
         </section>
         <section class="paper-group" aria-labelledby="year-2023">
           <h3 id="year-2023">2023</h3>
-          <ol class="papers" reversed start="8">
+          <ol class="papers" reversed>
             <li>
               <h4>Realizing Flexible Broadcast Encryption: How to Broadcast to a Public-Key Directory</h4>
               <p class="authors"><a href="https://sites.google.com/view/rachit-garg/">Rachit Garg</a>, George Lu, <a href="https://www.cs.utexas.edu/~bwaters/">Brent Waters</a>, <a href="https://www.cs.utexas.edu/~dwu4/">David Wu</a></p>
@@ -495,7 +505,7 @@
         </section>
         <section class="paper-group" aria-labelledby="year-2022">
           <h3 id="year-2022">2022</h3>
-          <ol class="papers" reversed start="5">
+          <ol class="papers" reversed>
             <li>
               <h4>How to Sample a Discrete Gaussian (and more) from a Random Oracle</h4>
               <p class="authors">George Lu, <a href="https://www.cs.utexas.edu/~bwaters/">Brent Waters</a></p>
@@ -534,7 +544,7 @@
         </section>
         <section class="paper-group" aria-labelledby="year-2021">
           <h3 id="year-2021">2021</h3>
-          <ol class="papers" reversed start="3">
+          <ol class="papers" reversed>
             <li>
               <h4>Black-Box Non-Interactive Non-Malleable Commitments</h4>
               <p class="authors"><a href="https://sites.google.com/view/rachit-garg/">Rachit Garg</a>, <a href="https://dakshitakhurana.com/">Dakshita Khurana</a>, George Lu, <a href="https://www.cs.utexas.edu/~bwaters/">Brent Waters</a></p>
@@ -550,7 +560,7 @@
         </section>
         <section class="paper-group" aria-labelledby="year-2020">
           <h3 id="year-2020">2020</h3>
-          <ol class="papers" reversed start="2">
+          <ol class="papers" reversed>
             <li>
               <h4>New Techniques in Replica Encodings with Client Setup</h4>
               <p class="authors"><a href="https://sites.google.com/view/rachit-garg/">Rachit Garg</a>, George Lu, <a href="https://www.cs.utexas.edu/~bwaters/">Brent Waters</a></p>
@@ -568,7 +578,7 @@
         </section>
         <section class="paper-group" aria-labelledby="year-2017">
           <h3 id="year-2017">2017</h3>
-          <ol class="papers" reversed start="1">
+          <ol class="papers" reversed>
             <li>
               <h4>Performance Evaluation of Iterative Methods for Solving Robust Convex Quadratic Problems</h4>
               <p class="authors"><a href="https://www.columbia.edu/~ck2945/">Christian Kroer</a>, <a href="https://namho-nguyen.github.io/">Nam Ho-Nguyen</a>, George Lu, <a href="https://www.andrew.cmu.edu/user/fkilinc/">Fatma Kılınç-Karzan</a></p>
