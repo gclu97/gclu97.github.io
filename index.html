@@ -68,6 +68,7 @@
     .papers > li::marker { color: var(--accent); font: 650 .82rem var(--mono); }
     .papers > li + li { border-top: 1px solid var(--line); margin-top: .95rem; padding-top: .95rem; }
     .papers h4 { color: var(--ink); font: 650 1.05rem/1.42 var(--sans); }
+    .papers .subtitle { display: block; font-size: .95rem; font-weight: 500; }
     .authors { margin-top: .2rem; color: var(--muted); font-size: .875rem; }
     .paper-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; margin-top: .45rem; font-size: .825rem; }
     .venue { color: var(--accent); padding: .1rem .45rem; background: var(--panel); font: 650 .72rem/1.55 var(--mono); }
@@ -79,7 +80,7 @@
     .abstract summary:hover { text-decoration: underline; text-underline-offset: .24em; }
     .abstract-text { margin-top: .4rem; padding: .75rem 1rem; overflow-x: auto; border-left: 2px solid var(--line); background: var(--panel); }
     .abstract-text > * + * { margin-top: .55em; }
-    .abstract-text ul { margin-bottom: 0; padding-inline-start: 1.25rem; }
+    .abstract-text :is(ul, ol) { margin-bottom: 0; padding-inline-start: 1.25rem; }
     .abstract-text li + li { margin-top: .2em; }
     .abstract-text annotation { display: none; }
     .service-group { margin-top: 1rem; }
@@ -209,6 +210,24 @@
         <section class="paper-group" aria-labelledby="manuscripts-heading">
           <h3 id="manuscripts-heading">Manuscripts</h3>
           <ol class="papers" reversed>
+            <li>
+              <h4>Unlinkable Tracing for Unlikeable Tracers <span class="subtitle">Traitor Tracing with Policy-Based Distributed Tracing</span></h4>
+              <p class="authors"><a href="https://jeffchampion.github.io/">Jeffrey Champion</a>, George Lu, <a href="https://sites.cc.gatech.edu/~rstracovsky3/">Roy Stracovsky</a></p>
+              <p class="paper-meta"><span class="venue">Manuscript</span><a href="papers/2026-unlinkable-tracing/unlinkable-tracing.pdf" type="application/pdf">Paper</a></p>
+              <details class="abstract">
+                <summary>Abstract</summary>
+                <div class="abstract-text">
+                  <p>We study traitor tracing when the ability to trace is <em>sensitive</em> but the tracers are simultaneously <em>untrusted</em>. To this end, we consider an extension of traditional traitor tracing which satisfies the following additional properties:</p>
+                  <ol>
+                    <li>The tracing key is distributed among a set of tracers with respect to a monotone tracing policy <var>P</var>.</li>
+                    <li>Semantic security holds against an adversary with <em>all</em> tracing keys.</li>
+                    <li>Adversaries without an authorized set of tracing keys are <em>unable</em> to trace.</li>
+                  </ol>
+                  <p>To capture this last requirement, we introduce a new property of <em>unlinkability</em> for traitor tracing systems, which augments user decryption keys with a rerandomization algorithm and adds the security guarantee that any unauthorized set of tracers cannot distinguish between rerandomized keys (and hence arbitrary decoder boxes made from these keys) originating from different users.</p>
+                  <p>We present a non-compact construction (with system parameters growing with the number of decryption keys) of unlinkable traitor tracing from bilinear groups and a compact construction from indistinguishability obfuscation and bilinear groups, both for arbitrary monotone circuit policies.</p>
+                </div>
+              </details>
+            </li>
             <li>
               <h4>Shannon Rate Seeded Codes from Indistinguishability Obfuscation</h4>
               <p class="authors"><a href="https://ind-jesko.net/">Jesko Dujmovic</a>, George Lu, <a href="https://sites.google.com/view/jadsilbak/home">Jad Silbak</a>, <a href="https://www.ccs.neu.edu/home/wichs/">Daniel Wichs</a></p>
