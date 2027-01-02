@@ -16,6 +16,11 @@
       --accent: #234f83;
       --copper: #914317;
       --teal: #116659;
+      --pdf: #bf3236;
+      --eprint: #142d8a;
+      --hexagon: #252930;
+      --slides: #c57206;
+      --youtube: #e61935;
       --line: #cdd9e8;
       --row-highlight: color-mix(in srgb, var(--accent) 5%, var(--paper));
       --serif: Georgia, 'Times New Roman', serif;
@@ -31,6 +36,11 @@
       --accent: #9ecaff;
       --copper: #ffc196;
       --teal: #8ddfd2;
+      --pdf: #ff8885;
+      --eprint: #91b0ff;
+      --hexagon: #e4ebf3;
+      --slides: #ffb846;
+      --youtube: #ff475a;
       --line: #374b62;
     }
     *, *::before, *::after { box-sizing: border-box; }
@@ -85,10 +95,26 @@
     .papers .subtitle { display: block; font-size: .95rem; font-weight: 500; }
     .authors { margin-top: .2rem; color: var(--muted); font-size: .875rem; }
     .authors b { color: var(--ink); font-weight: 650; }
-    .paper-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; margin-top: .45rem; font-size: .825rem; }
+    .paper-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-block: .5rem .375rem; font-size: .825rem; }
     .venue { color: var(--venue-color); padding: .1rem .45rem; background: color-mix(in srgb, var(--venue-color) 11%, var(--paper)); font: 650 .72rem/1.55 var(--mono); }
-    .paper-meta a { font-weight: 650; }
-    .credit { color: var(--muted); }
+    .paper-links, .older-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .older-links::before { content: ""; width: 1px; height: 2rem; margin-inline: -1px; background: var(--line); }
+    .paper-links a {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      min-width: 49px; min-height: 44px; padding: 5px 6px; border-radius: 5px;
+      font: 600 .72rem/1.2 var(--sans); text-decoration: none;
+    }
+    .paper-links a:is(:hover, :focus-visible) { background: var(--panel); text-decoration: underline; outline-offset: 2px; }
+    .paper-links svg { width: 20px; height: 20px; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+    .tooltip {
+      position: fixed; z-index: 2; width: max-content; max-width: min(22rem, 100% - 1.5rem);
+      padding: .45rem .75rem; border-radius: .35rem; background: var(--ink); color: var(--paper);
+      box-shadow: 0 3px 12px rgb(0 0 0 / .18); font: 550 .8125rem/1.45 var(--sans);
+      text-align: center; text-wrap: balance; white-space: pre-line; overflow-wrap: anywhere;
+    }
+    /* Bridge the gap so the pointer can move from the link onto its tooltip. */
+    .tooltip::before { content: ""; position: absolute; inset: 100% 0 auto; height: 8px; }
+    .tooltip.below::before { inset-block: auto 100%; }
     /* Keep summary markers and nested lists out of the reversed paper count. */
     .abstract { contain: style; margin-top: .3rem; font-size: .875rem; }
     .abstract summary { width: fit-content; padding-block: .12rem; color: var(--accent); cursor: pointer; font-weight: 650; }
@@ -117,9 +143,14 @@
       .masthead .wrap { flex-wrap: wrap; justify-content: space-between; gap: .45rem 1rem; padding-block: .6rem; }
       nav { order: 1; flex-basis: 100%; margin-inline-start: 0; }
     }
+    @media (max-width: 30rem) {
+      .paper-links { flex-basis: 100%; margin-inline-start: -6px; }
+    }
     @media (max-width: 24rem) {
       nav { column-gap: .75rem; }
       nav a { font-size: .82rem; }
+      .older-links { flex-basis: 100%; }
+      .older-links::before { display: none; }
     }
   </style>
   <script>
@@ -131,6 +162,71 @@
         total += list.querySelectorAll(':scope > li').length;
         list.start = total;
       }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      let active;
+
+      function dismiss() {
+        if (active) active.tip.hidden = true;
+        active = null;
+      }
+
+      function positionTip() {
+        if (!active) return;
+        const { trigger, tip } = active;
+        const rect = trigger.getBoundingClientRect();
+        const viewport = document.documentElement;
+        if (rect.bottom <= 0 || rect.top >= viewport.clientHeight) return dismiss();
+
+        const center = rect.left + (rect.width - tip.offsetWidth) / 2;
+        const above = rect.top - tip.offsetHeight - 8;
+        const below = above < 8;
+        tip.classList.toggle('below', below);
+        tip.style.left = Math.max(8, Math.min(center, viewport.clientWidth - tip.offsetWidth - 8)) + 'px';
+        tip.style.top = (below ? rect.bottom + 8 : above) + 'px';
+      }
+
+      // Keep native titles as a fallback when scripts are disabled.
+      document.querySelectorAll('.paper-links a[title], .theme-toggle[title]').forEach((trigger, index) => {
+        const tip = document.createElement('span');
+        tip.id = 'tooltip-' + index;
+        tip.className = 'tooltip';
+        tip.setAttribute('role', 'tooltip');
+        tip.hidden = true;
+        tip.textContent = trigger.title;
+        document.body.append(tip);
+        trigger.setAttribute('aria-describedby', tip.id);
+        trigger.removeAttribute('title');
+
+        function show() {
+          dismiss();
+          active = { trigger, tip };
+          tip.hidden = false;
+          positionTip();
+        }
+        function leave(event) {
+          if (active?.tip !== tip || trigger.matches(':focus-visible')) return;
+          if (!trigger.contains(event.relatedTarget) && !tip.contains(event.relatedTarget)) dismiss();
+        }
+        trigger.addEventListener('pointerenter', event => {
+          if (event.pointerType !== 'touch') show();
+        });
+        trigger.addEventListener('focus', () => {
+          if (trigger.matches(':focus-visible')) show();
+        });
+        trigger.addEventListener('pointerleave', leave);
+        tip.addEventListener('pointerleave', leave);
+        trigger.addEventListener('blur', () => {
+          if (active?.tip === tip) dismiss();
+        });
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') dismiss();
+      });
+      window.addEventListener('scroll', positionTip, { passive: true });
+      window.addEventListener('resize', positionTip);
+      window.addEventListener('blur', dismiss);
     });
 
     (() => {
@@ -221,6 +317,34 @@
 
     <section class="section" id="publications" aria-labelledby="publications-heading">
       <h2 id="publications-heading">Publications</h2>
+      <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+        <symbol id="icon-pdf" viewBox="0 0 24 24">
+          <path d="M13 2H6.5A1.5 1.5 0 0 0 5 3.5v17A1.5 1.5 0 0 0 6.5 22h11a1.5 1.5 0 0 0 1.5-1.5V8Z" stroke="color-mix(in srgb, var(--pdf) 72%, var(--ink))" stroke-width="1.85"/>
+          <path d="M13 2.8V8h5.2" fill="var(--pdf)" fill-opacity=".25" stroke="var(--pdf)" stroke-width="1.7"/>
+          <path d="M8.4 12.6h7.2m-7.2 4H14" stroke="var(--pdf)" stroke-width="1.9"/>
+        </symbol>
+        <symbol id="icon-eprint" viewBox="0 0 20 20">
+          <circle cx="10" cy="10" r="10" fill="var(--eprint)"/>
+          <path d="M4.5 1.65v16.7M15.5 1.65v16.7M1.65 4.5h16.7M1.65 15.5h16.7" stroke="var(--paper)" stroke-width=".9"/>
+          <path d="M6.7 10h6.6a3.3 3.3 0 1 0-1 2.45" stroke="var(--paper)" stroke-width="1.55"/>
+        </symbol>
+        <symbol id="icon-hexagon" viewBox="0 0 24 24">
+          <path d="M12 2 21 7v10l-9 5-9-5V7z" stroke="var(--hexagon)" stroke-width="1.8"/>
+          <path d="M8.7 8.4v7.2m6.6-7.2v7.2M9 12h6" stroke="var(--hexagon)" stroke-width="1.95"/>
+        </symbol>
+        <symbol id="icon-slides" viewBox="0 0 24 24">
+          <path d="M3.5 3.5h17v12.6h-17zM2 3.5h20M12 16v3m-5 2.5 5-2.5 5 2.5" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M8 12v-2m4 2V7.5m4 4.5V9" stroke="var(--slides)" stroke-width="2.1"/>
+        </symbol>
+        <symbol id="icon-youtube" viewBox="0 0 24 24">
+          <path d="M12 3.8c-2.5 0-6.5.1-8.6.6A3.4 3.4 0 0 0 1 6.8C.5 8.6.5 10.4.5 12s0 3.4.5 5.2a3.4 3.4 0 0 0 2.4 2.4c2.1.5 6.1.6 8.6.6s6.5-.1 8.6-.6a3.4 3.4 0 0 0 2.4-2.4c.5-1.8.5-3.6.5-5.2s0-3.4-.5-5.2a3.4 3.4 0 0 0-2.4-2.4c-2.1-.5-6.1-.6-8.6-.6Z" fill="var(--youtube)"/>
+          <path d="M9.65 8.25 16.25 12l-6.6 3.75z" fill="#fff"/>
+        </symbol>
+        <symbol id="icon-video" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M10 8l6.5 4-6.5 4z" fill="currentColor"/>
+        </symbol>
+      </svg>
       <div class="archive">
         <section class="paper-group" aria-labelledby="manuscripts-heading">
           <h3 id="manuscripts-heading">Manuscripts</h3>
@@ -228,7 +352,13 @@
             <li>
               <h4>Unlinkable Tracing for Unlikeable Tracers <span class="subtitle">Traitor Tracing with Policy-Based Distributed Tracing</span></h4>
               <p class="authors"><a href="https://jeffchampion.github.io/">Jeffrey Champion</a>, <b>George Lu</b>, <a href="https://sites.cc.gatech.edu/~rstracovsky3/">Roy Stracovsky</a></p>
-              <p class="paper-meta"><span class="venue">Manuscript</span><a href="papers/2026-unlinkable-tracing/unlinkable-tracing.pdf" type="application/pdf">Paper</a><a href="https://eprint.iacr.org/2026/3673">ePrint</a></p>
+              <p class="paper-meta">
+                <span class="venue">Manuscript</span>
+                <span class="paper-links">
+                  <a href="papers/2026-unlinkable-tracing/unlinkable-tracing.pdf" type="application/pdf" title="Open paper (PDF)"><svg aria-hidden="true"><use href="#icon-pdf"/></svg>PDF</a>
+                  <a href="https://eprint.iacr.org/2026/3673" title="IACR ePrint 2026/3673"><svg aria-hidden="true"><use href="#icon-eprint"/></svg>ePrint</a>
+                </span>
+              </p>
               <details class="abstract">
                 <summary>Abstract</summary>
                 <div class="abstract-text">
@@ -246,7 +376,13 @@
             <li>
               <h4>Shannon Rate Seeded Codes from Indistinguishability Obfuscation</h4>
               <p class="authors"><a href="https://ind-jesko.net/">Jesko Dujmovic</a>, <b>George Lu</b>, <a href="https://sites.google.com/view/jadsilbak/home">Jad Silbak</a>, <a href="https://www.ccs.neu.edu/home/wichs/">Daniel Wichs</a></p>
-              <p class="paper-meta"><span class="venue">Manuscript</span><a href="papers/2026-shannon-rate-seeded-codes/2026-3523.pdf" type="application/pdf">Paper</a><a href="https://eprint.iacr.org/2026/3523">ePrint</a></p>
+              <p class="paper-meta">
+                <span class="venue">Manuscript</span>
+                <span class="paper-links">
+                  <a href="papers/2026-shannon-rate-seeded-codes/2026-3523.pdf" type="application/pdf" title="Open paper (PDF)"><svg aria-hidden="true"><use href="#icon-pdf"/></svg>PDF</a>
+                  <a href="https://eprint.iacr.org/2026/3523" title="IACR ePrint 2026/3523"><svg aria-hidden="true"><use href="#icon-eprint"/></svg>ePrint</a>
+                </span>
+              </p>
               <details class="abstract">
                 <summary>Abstract</summary>
                 <div class="abstract-text">
@@ -259,7 +395,14 @@
             <li>
               <h4>Leveled Fully Homomorphic Encryption from Sparse LPN</h4>
               <p class="authors"><a href="https://www.cs.jhu.edu/~abhishek/">Abhishek Jain</a>, <b>George Lu</b></p>
-              <p class="paper-meta"><span class="venue">Manuscript</span><a href="papers/2026-leveled-fhe-from-sparse-lpn/2026-3498.pdf" type="application/pdf">Paper</a><a href="https://eprint.iacr.org/2026/3498">ePrint</a><a href="https://hexagonmath.org/2612.05747">Hexagon</a></p>
+              <p class="paper-meta">
+                <span class="venue">Manuscript</span>
+                <span class="paper-links">
+                  <a href="papers/2026-leveled-fhe-from-sparse-lpn/2026-3498.pdf" type="application/pdf" title="Open paper (PDF)"><svg aria-hidden="true"><use href="#icon-pdf"/></svg>PDF</a>
+                  <a href="https://eprint.iacr.org/2026/3498" title="IACR ePrint 2026/3498"><svg aria-hidden="true"><use href="#icon-eprint"/></svg>ePrint</a>
+                  <a href="https://hexagonmath.org/2612.05747" title="Hexagon 2612.05747"><svg aria-hidden="true"><use href="#icon-hexagon"/></svg>Hexagon</a>
+                </span>
+              </p>
               <details class="abstract">
                 <summary>Abstract</summary>
                 <div class="abstract-text">
@@ -270,7 +413,13 @@
             <li>
               <h4>Adaptively Secure Attribute-Based Encryption for NC<sup>1</sup> and General Circuits from Lattices</h4>
               <p class="authors"><b>George Lu</b></p>
-              <p class="paper-meta"><span class="venue">Manuscript</span><a href="papers/2026-adaptive-abe-from-lattices/2026-3474.pdf" type="application/pdf">Paper</a><a href="https://eprint.iacr.org/2026/3474">ePrint</a></p>
+              <p class="paper-meta">
+                <span class="venue">Manuscript</span>
+                <span class="paper-links">
+                  <a href="papers/2026-adaptive-abe-from-lattices/2026-3474.pdf" type="application/pdf" title="Open paper (PDF)"><svg aria-hidden="true"><use href="#icon-pdf"/></svg>PDF</a>
+                  <a href="https://eprint.iacr.org/2026/3474" title="IACR ePrint 2026/3474"><svg aria-hidden="true"><use href="#icon-eprint"/></svg>ePrint</a>
+                </span>
+              </p>
               <details class="abstract">
                 <summary>Abstract</summary>
                 <div class="abstract-text">
@@ -287,7 +436,13 @@
             <li>
               <h4>Correlation Intractability from Satisfiability Compression</h4>
               <p class="authors"><b>George Lu</b></p>
-              <p class="paper-meta"><span class="venue">Manuscript</span><a href="papers/2026-correlation-intractability/2026-3210.pdf" type="application/pdf">Paper</a><a href="https://eprint.iacr.org/2026/3210">ePrint</a></p>
+              <p class="paper-meta">
+                <span class="venue">Manuscript</span>
+                <span class="paper-links">
+                  <a href="papers/2026-correlation-intractability/2026-3210.pdf" type="application/pdf" title="Open paper (PDF)"><svg aria-hidden="true"><use href="#icon-pdf"/></svg>PDF</a>
+                  <a href="https://eprint.iacr.org/2026/3210" title="IACR ePrint 2026/3210"><svg aria-hidden="true"><use href="#icon-eprint"/></svg>ePrint</a>
+                </span>
+              </p>
               <details class="abstract">
                 <summary>Abstract</summary>
                 <div class="abstract-text">
@@ -304,7 +459,13 @@
             <li>
               <h4>One-Bit-per-Gate Distributed Garbling and Constant-Round Malicious MPC</h4>
               <p class="authors"><a href="https://hanjunli.github.io/">Hanjun Li</a>, <a href="https://homes.cs.washington.edu/~rachel/">Huijia Lin</a>, <b>George Lu</b></p>
-              <p class="paper-meta"><span class="venue">Manuscript</span><a href="papers/2026-distributed-garbling/2026-3052.pdf" type="application/pdf">Paper</a><a href="https://eprint.iacr.org/2026/3052">ePrint</a></p>
+              <p class="paper-meta">
+                <span class="venue">Manuscript</span>
+                <span class="paper-links">
+                  <a href="papers/2026-distributed-garbling/2026-3052.pdf" type="application/pdf" title="Open paper (PDF)"><svg aria-hidden="true"><use href="#icon-pdf"/></svg>PDF</a>
+                  <a href="https://eprint.iacr.org/2026/3052" title="IACR ePrint 2026/3052"><svg aria-hidden="true"><use href="#icon-eprint"/></svg>ePrint</a>
+                </span>
+              </p>
               <details class="abstract">
                 <summary>Abstract</summary>
                 <div class="abstract-text">
@@ -328,7 +489,13 @@
             <li>
               <h4>Counterexamples to Hardness Amplification of Inefficiently Verifiable Puzzles and NIZK Soundness</h4>
               <p class="authors">Manu Kondapaneni, <b>George Lu</b>, <a href="https://lakyah.com/">LaKyah Tyner</a>, <a href="https://www.ccs.neu.edu/home/wichs/">Daniel Wichs</a></p>
-              <p class="paper-meta"><span class="venue">Asiacrypt 2026</span><a href="papers/2026-hardness-amplification-counterexamples/2026-3142.pdf" type="application/pdf">Paper</a><a href="https://eprint.iacr.org/2026/3142">ePrint</a></p>
+              <p class="paper-meta">
+                <span class="venue">Asiacrypt 2026</span>
+                <span class="paper-links">
+                  <a href="papers/2026-hardness-amplification-counterexamples/2026-3142.pdf" type="application/pdf" title="Open paper (PDF)"><svg aria-hidden="true"><use href="#icon-pdf"/></svg>PDF</a>
+                  <a href="https://eprint.iacr.org/2026/3142" title="IACR ePrint 2026/3142"><svg aria-hidden="true"><use href="#icon-eprint"/></svg>ePrint</a>
+                </span>
+              </p>
               <details class="abstract">
                 <summary>Abstract</summary>
                 <div class="abstract-text">
@@ -344,7 +511,13 @@
             <li>
               <h4>Achieving Shannon Capacity for Computationally Bounded Errors</h4>
               <p class="authors"><b>George Lu</b>, <a href="https://sites.google.com/view/jadsilbak/home">Jad Silbak</a>, <a href="https://www.ccs.neu.edu/home/wichs/">Daniel Wichs</a></p>
-              <p class="paper-meta"><span class="venue">Crypto 2026</span><a href="papers/2026-shannon-capacity/2026-1221.pdf" type="application/pdf">Paper</a><a href="https://eprint.iacr.org/2026/1221">ePrint</a></p>
+              <p class="paper-meta">
+                <span class="venue">Crypto 2026</span>
+                <span class="paper-links">
+                  <a href="papers/2026-shannon-capacity/2026-1221.pdf" type="application/pdf" title="Open paper (PDF)"><svg aria-hidden="true"><use href="#icon-pdf"/></svg>PDF</a>
+                  <a href="https://eprint.iacr.org/2026/1221" title="IACR ePrint 2026/1221"><svg aria-hidden="true"><use href="#icon-eprint"/></svg>ePrint</a>
+                </span>
+              </p>
               <details class="abstract">
                 <summary>Abstract</summary>
                 <div class="abstract-text">
@@ -361,7 +534,14 @@
             <li>
               <h4>Succinct Garbled Circuits with Low-Depth Garbling Algorithms</h4>
               <p class="authors"><a href="https://hanjunli.github.io/">Hanjun Li</a>, <a href="https://homes.cs.washington.edu/~rachel/">Huijia Lin</a>, <b>George Lu</b></p>
-              <p class="paper-meta"><span class="venue">Eurocrypt 2026</span><a href="papers/2026-succinct-garbled-circuits/2025-2308.pdf" type="application/pdf">Paper</a><a href="https://eprint.iacr.org/2025/2308">ePrint</a><a href="https://www.youtube.com/watch?v=KK2P7U-t2nA&amp;t=1225s" title="Watch the Eurocrypt 2026 talk on YouTube from 20:25">Video</a></p>
+              <p class="paper-meta">
+                <span class="venue">Eurocrypt 2026</span>
+                <span class="paper-links">
+                  <a href="papers/2026-succinct-garbled-circuits/2025-2308.pdf" type="application/pdf" title="Open paper (PDF)"><svg aria-hidden="true"><use href="#icon-pdf"/></svg>PDF</a>
+                  <a href="https://eprint.iacr.org/2025/2308" title="IACR ePrint 2025/2308"><svg aria-hidden="true"><use href="#icon-eprint"/></svg>ePrint</a>
+                  <a href="https://www.youtube.com/watch?v=KK2P7U-t2nA&amp;t=1225s" title="Watch the Eurocrypt 2026 talk on YouTube from 20:25"><svg aria-hidden="true"><use href="#icon-youtube"/></svg>Video</a>
+                </span>
+              </p>
               <details class="abstract">
                 <summary>Abstract</summary>
                 <div class="abstract-text">
@@ -386,7 +566,13 @@
             <li>
               <h4>Binary Codes for Computationally Bounded Errors Under Standard Crypto Assumptions</h4>
               <p class="authors"><b>George Lu</b>, <a href="https://sites.google.com/view/jadsilbak/home">Jad Silbak</a>, <a href="https://www.ccs.neu.edu/home/wichs/">Daniel Wichs</a></p>
-              <p class="paper-meta"><span class="venue">FOCS 2025</span><a href="papers/2025-binary-codes/2025-1877.pdf" type="application/pdf">Paper</a><a href="https://eprint.iacr.org/2025/1877">ePrint</a></p>
+              <p class="paper-meta">
+                <span class="venue">FOCS 2025</span>
+                <span class="paper-links">
+                  <a href="papers/2025-binary-codes/2025-1877.pdf" type="application/pdf" title="Open paper (PDF)"><svg aria-hidden="true"><use href="#icon-pdf"/></svg>PDF</a>
+                  <a href="https://eprint.iacr.org/2025/1877" title="IACR ePrint 2025/1877"><svg aria-hidden="true"><use href="#icon-eprint"/></svg>ePrint</a>
+                </span>
+              </p>
               <details class="abstract">
                 <summary>Abstract</summary>
                 <div class="abstract-text">
@@ -400,7 +586,14 @@
             <li>
               <h4>Succinct Computational Secret Sharing for Monotone Circuits</h4>
               <p class="authors"><b>George Lu</b>, <a href="https://www.cs.utexas.edu/~shafik/">Shafik Nassar</a>, <a href="https://www.cs.utexas.edu/~bwaters/">Brent Waters</a></p>
-              <p class="paper-meta"><span class="venue">Asiacrypt 2025</span><a href="papers/2025-succinct-secret-sharing/2025-850.pdf" type="application/pdf">Paper</a><a href="https://eprint.iacr.org/2025/850">ePrint</a><a href="https://www.youtube.com/watch?v=2aLfISamGpE&amp;t=3265s" title="Watch the Asiacrypt 2025 talk on YouTube from 54:25">Video</a></p>
+              <p class="paper-meta">
+                <span class="venue">Asiacrypt 2025</span>
+                <span class="paper-links">
+                  <a href="papers/2025-succinct-secret-sharing/2025-850.pdf" type="application/pdf" title="Open paper (PDF)"><svg aria-hidden="true"><use href="#icon-pdf"/></svg>PDF</a>
+                  <a href="https://eprint.iacr.org/2025/850" title="IACR ePrint 2025/850"><svg aria-hidden="true"><use href="#icon-eprint"/></svg>ePrint</a>
+                  <a href="https://www.youtube.com/watch?v=2aLfISamGpE&amp;t=3265s" title="Watch the Asiacrypt 2025 talk on YouTube from 54:25"><svg aria-hidden="true"><use href="#icon-youtube"/></svg>Video</a>
+                </span>
+              </p>
               <details class="abstract">
                 <summary>Abstract</summary>
                 <div class="abstract-text">
@@ -411,7 +604,14 @@
             <li>
               <h4>A Hidden-Bits Approach to Statistical ZAPs from LWE</h4>
               <p class="authors">Eli Bradley, <b>George Lu</b>, <a href="https://www.cs.utexas.edu/~shafik/">Shafik Nassar</a>, <a href="https://www.cs.utexas.edu/~bwaters/">Brent Waters</a>, <a href="https://www.cs.utexas.edu/~dwu4/">David Wu</a></p>
-              <p class="paper-meta"><span class="venue">TCC 2025</span><a href="papers/2025-statistical-zaps/2024-1663.pdf" type="application/pdf">Paper</a><a href="https://eprint.iacr.org/2024/1663">ePrint</a><a href="https://www.youtube.com/watch?v=8QI07wrK5Ko&amp;t=1890s" title="Watch the TCC 2025 talk on YouTube from 31:30">Video</a></p>
+              <p class="paper-meta">
+                <span class="venue">TCC 2025</span>
+                <span class="paper-links">
+                  <a href="papers/2025-statistical-zaps/2024-1663.pdf" type="application/pdf" title="Open paper (PDF)"><svg aria-hidden="true"><use href="#icon-pdf"/></svg>PDF</a>
+                  <a href="https://eprint.iacr.org/2024/1663" title="IACR ePrint 2024/1663"><svg aria-hidden="true"><use href="#icon-eprint"/></svg>ePrint</a>
+                  <a href="https://www.youtube.com/watch?v=8QI07wrK5Ko&amp;t=1890s" title="Watch the TCC 2025 talk on YouTube from 31:30"><svg aria-hidden="true"><use href="#icon-youtube"/></svg>Video</a>
+                </span>
+              </p>
               <details class="abstract">
                 <summary>Abstract</summary>
                 <div class="abstract-text">
@@ -422,7 +622,14 @@
             <li>
               <h4>How to Make Any Computational Secret Sharing Scheme Adaptively Secure</h4>
               <p class="authors"><b>George Lu</b>, <a href="https://www.cs.utexas.edu/~bwaters/">Brent Waters</a></p>
-              <p class="paper-meta"><span class="venue">Crypto 2025</span><a href="papers/2025-adaptive-secret-sharing/2025-1014.pdf" type="application/pdf">Paper</a><a href="https://eprint.iacr.org/2025/1014">ePrint</a><a href="https://www.youtube.com/watch?v=QuyfwJCSG7E&amp;t=2365s" title="Watch the Crypto 2025 talk on YouTube from 39:25">Video</a></p>
+              <p class="paper-meta">
+                <span class="venue">Crypto 2025</span>
+                <span class="paper-links">
+                  <a href="papers/2025-adaptive-secret-sharing/2025-1014.pdf" type="application/pdf" title="Open paper (PDF)"><svg aria-hidden="true"><use href="#icon-pdf"/></svg>PDF</a>
+                  <a href="https://eprint.iacr.org/2025/1014" title="IACR ePrint 2025/1014"><svg aria-hidden="true"><use href="#icon-eprint"/></svg>ePrint</a>
+                  <a href="https://www.youtube.com/watch?v=QuyfwJCSG7E&amp;t=2365s" title="Watch the Crypto 2025 talk on YouTube from 39:25"><svg aria-hidden="true"><use href="#icon-youtube"/></svg>Video</a>
+                </span>
+              </p>
               <details class="abstract">
                 <summary>Abstract</summary>
                 <div class="abstract-text">
@@ -434,7 +641,14 @@
             <li>
               <h4>Multi-Authority Registered Attribute-Based Encryption</h4>
               <p class="authors"><b>George Lu</b>, <a href="https://www.cs.utexas.edu/~bwaters/">Brent Waters</a>, <a href="https://www.cs.utexas.edu/~dwu4/">David Wu</a></p>
-              <p class="paper-meta"><span class="venue">Eurocrypt 2025</span><a href="papers/2025-multi-authority-registered-abe/2025-1279.pdf" type="application/pdf">Paper</a><a href="https://eprint.iacr.org/2025/1279">ePrint</a><a href="https://www.youtube.com/watch?v=8ihIoyJ-Z_c&amp;t=2283s" title="Watch the Eurocrypt 2025 talk on YouTube from 38:03">Video</a></p>
+              <p class="paper-meta">
+                <span class="venue">Eurocrypt 2025</span>
+                <span class="paper-links">
+                  <a href="papers/2025-multi-authority-registered-abe/2025-1279.pdf" type="application/pdf" title="Open paper (PDF)"><svg aria-hidden="true"><use href="#icon-pdf"/></svg>PDF</a>
+                  <a href="https://eprint.iacr.org/2025/1279" title="IACR ePrint 2025/1279"><svg aria-hidden="true"><use href="#icon-eprint"/></svg>ePrint</a>
+                  <a href="https://www.youtube.com/watch?v=8ihIoyJ-Z_c&amp;t=2283s" title="Watch the Eurocrypt 2025 talk on YouTube from 38:03"><svg aria-hidden="true"><use href="#icon-youtube"/></svg>Video</a>
+                </span>
+              </p>
               <details class="abstract">
                 <summary>Abstract</summary>
                 <div class="abstract-text">
@@ -453,7 +667,18 @@
             <li>
               <h4>Dynamic Collusion Functional Encryption and Multi-Authority Attribute-Based Encryption</h4>
               <p class="authors"><a href="https://pages.cs.wisc.edu/~rishab/">Rishab Goyal</a>, <a href="https://sites.google.com/view/rachit-garg/">Rachit Garg</a>, <b>George Lu</b></p>
-              <p class="paper-meta"><span class="venue">PKC 2024</span><a href="papers/2024-dynamic-collusion-fe-and-multi-authority-abe/2024-1238.pdf" type="application/pdf">Paper</a><a href="https://eprint.iacr.org/2024/1238">ePrint</a><a href="papers/2024-dynamic-collusion-fe-and-multi-authority-abe/2022-330.pdf" type="application/pdf" title="A Simple and Generic Approach to Dynamic Collusion Model">Older PDF</a><a href="https://eprint.iacr.org/2022/330" title="A Simple and Generic Approach to Dynamic Collusion Model">Older ePrint</a><a href="https://www.youtube.com/watch?v=ZUvoegTnZdg&amp;t=5077s" title="Watch the PKC 2024 talk on YouTube from 1:24:37">Video</a></p>
+              <p class="paper-meta">
+                <span class="venue">PKC 2024</span>
+                <span class="paper-links">
+                  <a href="papers/2024-dynamic-collusion-fe-and-multi-authority-abe/2024-1238.pdf" type="application/pdf" title="Open paper (PDF)"><svg aria-hidden="true"><use href="#icon-pdf"/></svg>PDF</a>
+                  <a href="https://eprint.iacr.org/2024/1238" title="IACR ePrint 2024/1238"><svg aria-hidden="true"><use href="#icon-eprint"/></svg>ePrint</a>
+                  <a href="https://www.youtube.com/watch?v=ZUvoegTnZdg&amp;t=5077s" title="Watch the PKC 2024 talk on YouTube from 1:24:37"><svg aria-hidden="true"><use href="#icon-youtube"/></svg>Video</a>
+                  <span class="older-links">
+                    <a href="papers/2024-dynamic-collusion-fe-and-multi-authority-abe/2022-330.pdf" type="application/pdf" title="A Simple and Generic Approach to Dynamic Collusion Model"><svg aria-hidden="true"><use href="#icon-pdf"/></svg>Older PDF</a>
+                    <a href="https://eprint.iacr.org/2022/330" title="A Simple and Generic Approach to Dynamic Collusion Model"><svg aria-hidden="true"><use href="#icon-eprint"/></svg>Older ePrint</a>
+                  </span>
+                </span>
+              </p>
               <details class="abstract">
                 <summary>Abstract</summary>
                 <div class="abstract-text">
@@ -466,7 +691,14 @@
             <li>
               <h4>Reducing the CRS Size in Registered ABE Systems</h4>
               <p class="authors"><a href="https://sites.google.com/view/rachit-garg/">Rachit Garg</a>, <b>George Lu</b>, <a href="https://www.cs.utexas.edu/~bwaters/">Brent Waters</a>, <a href="https://www.cs.utexas.edu/~dwu4/">David Wu</a></p>
-              <p class="paper-meta"><span class="venue">Crypto 2024</span><a href="papers/2024-registered-abe-crs-size/2024-749.pdf" type="application/pdf">Paper</a><a href="https://eprint.iacr.org/2024/749">ePrint</a><a href="https://www.youtube.com/watch?v=Aob_R4TX1nU&amp;t=2189s" title="Watch the Crypto 2024 talk on YouTube from 36:29">Video</a></p>
+              <p class="paper-meta">
+                <span class="venue">Crypto 2024</span>
+                <span class="paper-links">
+                  <a href="papers/2024-registered-abe-crs-size/2024-749.pdf" type="application/pdf" title="Open paper (PDF)"><svg aria-hidden="true"><use href="#icon-pdf"/></svg>PDF</a>
+                  <a href="https://eprint.iacr.org/2024/749" title="IACR ePrint 2024/749"><svg aria-hidden="true"><use href="#icon-eprint"/></svg>ePrint</a>
+                  <a href="https://www.youtube.com/watch?v=Aob_R4TX1nU&amp;t=2189s" title="Watch the Crypto 2024 talk on YouTube from 36:29"><svg aria-hidden="true"><use href="#icon-youtube"/></svg>Video</a>
+                </span>
+              </p>
               <details class="abstract">
                 <summary>Abstract</summary>
                 <div class="abstract-text">
@@ -480,7 +712,14 @@
             <li>
               <h4>Limits on the Power of Prime-Order Groups: Separating Q-Type from Static Assumptions</h4>
               <p class="authors"><b>George Lu</b>, <a href="https://mzhandry.github.io/">Mark Zhandry</a></p>
-              <p class="paper-meta"><span class="venue">Crypto 2024</span><a href="papers/2024-prime-order-groups/2024-993.pdf" type="application/pdf">Paper</a><a href="https://eprint.iacr.org/2024/993">ePrint</a><a href="https://www.youtube.com/watch?v=PYB5xLKPWI8&amp;t=2525s" title="Watch the Crypto 2024 talk on YouTube from 42:05">Video</a></p>
+              <p class="paper-meta">
+                <span class="venue">Crypto 2024</span>
+                <span class="paper-links">
+                  <a href="papers/2024-prime-order-groups/2024-993.pdf" type="application/pdf" title="Open paper (PDF)"><svg aria-hidden="true"><use href="#icon-pdf"/></svg>PDF</a>
+                  <a href="https://eprint.iacr.org/2024/993" title="IACR ePrint 2024/993"><svg aria-hidden="true"><use href="#icon-eprint"/></svg>ePrint</a>
+                  <a href="https://www.youtube.com/watch?v=PYB5xLKPWI8&amp;t=2525s" title="Watch the Crypto 2024 talk on YouTube from 42:05"><svg aria-hidden="true"><use href="#icon-youtube"/></svg>Video</a>
+                </span>
+              </p>
               <details class="abstract">
                 <summary>Abstract</summary>
                 <div class="abstract-text">
@@ -497,7 +736,13 @@
             <li>
               <h4>Realizing Flexible Broadcast Encryption: How to Broadcast to a Public-Key Directory</h4>
               <p class="authors"><a href="https://sites.google.com/view/rachit-garg/">Rachit Garg</a>, <b>George Lu</b>, <a href="https://www.cs.utexas.edu/~bwaters/">Brent Waters</a>, <a href="https://www.cs.utexas.edu/~dwu4/">David Wu</a></p>
-              <p class="paper-meta"><span class="venue">ACM CCS 2023</span><a href="papers/2023-flexible-broadcast-encryption/2023-1583.pdf" type="application/pdf">Paper</a><a href="https://eprint.iacr.org/2023/1583">ePrint</a></p>
+              <p class="paper-meta">
+                <span class="venue">ACM CCS 2023</span>
+                <span class="paper-links">
+                  <a href="papers/2023-flexible-broadcast-encryption/2023-1583.pdf" type="application/pdf" title="Open paper (PDF)"><svg aria-hidden="true"><use href="#icon-pdf"/></svg>PDF</a>
+                  <a href="https://eprint.iacr.org/2023/1583" title="IACR ePrint 2023/1583"><svg aria-hidden="true"><use href="#icon-eprint"/></svg>ePrint</a>
+                </span>
+              </p>
               <details class="abstract">
                 <summary>Abstract</summary>
                 <div class="abstract-text">
@@ -511,7 +756,15 @@
             <li>
               <h4>Registered Attribute-Based Encryption</h4>
               <p class="authors"><a href="https://www.cs.jhu.edu/~susan/">Susan Hohenberger</a>, <b>George Lu</b>, <a href="https://www.cs.utexas.edu/~bwaters/">Brent Waters</a>, <a href="https://www.cs.utexas.edu/~dwu4/">David Wu</a></p>
-              <p class="paper-meta"><span class="venue">Eurocrypt 2023</span><a href="papers/2023-registered-abe/2022-1500.pdf" type="application/pdf">Paper</a><a href="https://eprint.iacr.org/2022/1500">ePrint</a><a href="papers/2023-registered-abe/2022-1500-slides.pdf" type="application/pdf">Slides</a><a href="https://www.youtube.com/watch?v=npgdTgfHbgk&amp;t=2605s" title="Watch the Eurocrypt 2023 talk on YouTube from 43:25">Video</a></p>
+              <p class="paper-meta">
+                <span class="venue">Eurocrypt 2023</span>
+                <span class="paper-links">
+                  <a href="papers/2023-registered-abe/2022-1500.pdf" type="application/pdf" title="Open paper (PDF)"><svg aria-hidden="true"><use href="#icon-pdf"/></svg>PDF</a>
+                  <a href="https://eprint.iacr.org/2022/1500" title="IACR ePrint 2022/1500"><svg aria-hidden="true"><use href="#icon-eprint"/></svg>ePrint</a>
+                  <a href="papers/2023-registered-abe/2022-1500-slides.pdf" type="application/pdf" title="Open presentation slides (PDF)"><svg aria-hidden="true"><use href="#icon-slides"/></svg>Slides</a>
+                  <a href="https://www.youtube.com/watch?v=npgdTgfHbgk&amp;t=2605s" title="Watch the Eurocrypt 2023 talk on YouTube from 43:25"><svg aria-hidden="true"><use href="#icon-youtube"/></svg>Video</a>
+                </span>
+              </p>
               <details class="abstract">
                 <summary>Abstract</summary>
                 <div class="abstract-text">
@@ -525,7 +778,14 @@
             <li>
               <h4>On Non-uniform Security for Black-Box Non-interactive CCA Commitments</h4>
               <p class="authors"><a href="https://sites.google.com/view/rachit-garg/">Rachit Garg</a>, <a href="https://dakshitakhurana.com/">Dakshita Khurana</a>, <b>George Lu</b>, <a href="https://www.cs.utexas.edu/~bwaters/">Brent Waters</a></p>
-              <p class="paper-meta"><span class="venue">Eurocrypt 2023</span><a href="papers/2023-non-uniform-cca-commitments/2022-1032.pdf" type="application/pdf">Paper</a><a href="https://eprint.iacr.org/2022/1032">ePrint</a><a href="https://www.youtube.com/watch?v=jqTZLdUJKaM&amp;t=0s" title="Watch the Eurocrypt 2023 talk on YouTube from 00:00">Video</a></p>
+              <p class="paper-meta">
+                <span class="venue">Eurocrypt 2023</span>
+                <span class="paper-links">
+                  <a href="papers/2023-non-uniform-cca-commitments/2022-1032.pdf" type="application/pdf" title="Open paper (PDF)"><svg aria-hidden="true"><use href="#icon-pdf"/></svg>PDF</a>
+                  <a href="https://eprint.iacr.org/2022/1032" title="IACR ePrint 2022/1032"><svg aria-hidden="true"><use href="#icon-eprint"/></svg>ePrint</a>
+                  <a href="https://www.youtube.com/watch?v=jqTZLdUJKaM&amp;t=0s" title="Watch the Eurocrypt 2023 talk on YouTube from 00:00"><svg aria-hidden="true"><use href="#icon-youtube"/></svg>Video</a>
+                </span>
+              </p>
               <details class="abstract">
                 <summary>Abstract</summary>
                 <div class="abstract-text">
@@ -543,7 +803,14 @@
             <li>
               <h4>How to Sample a Discrete Gaussian (and more) from a Random Oracle</h4>
               <p class="authors"><b>George Lu</b>, <a href="https://www.cs.utexas.edu/~bwaters/">Brent Waters</a></p>
-              <p class="paper-meta"><span class="venue">TCC 2022</span><a href="papers/2022-discrete-gaussian-sampling/2022-1227.pdf" type="application/pdf">Paper</a><a href="https://eprint.iacr.org/2022/1227">ePrint</a><a href="https://www.youtube.com/watch?v=WC0_2IVkS7Y&amp;t=2805s" title="Watch the TCC 2022 talk on YouTube from 46:45">Video</a></p>
+              <p class="paper-meta">
+                <span class="venue">TCC 2022</span>
+                <span class="paper-links">
+                  <a href="papers/2022-discrete-gaussian-sampling/2022-1227.pdf" type="application/pdf" title="Open paper (PDF)"><svg aria-hidden="true"><use href="#icon-pdf"/></svg>PDF</a>
+                  <a href="https://eprint.iacr.org/2022/1227" title="IACR ePrint 2022/1227"><svg aria-hidden="true"><use href="#icon-eprint"/></svg>ePrint</a>
+                  <a href="https://www.youtube.com/watch?v=WC0_2IVkS7Y&amp;t=2805s" title="Watch the TCC 2022 talk on YouTube from 46:45"><svg aria-hidden="true"><use href="#icon-youtube"/></svg>Video</a>
+                </span>
+              </p>
               <details class="abstract">
                 <summary>Abstract</summary>
                 <div class="abstract-text">
@@ -561,7 +828,14 @@
             <li>
               <h4>Dynamic Collusion Bounded Functional Encryption from Identity-Based Encryption</h4>
               <p class="authors"><a href="https://sites.google.com/view/rachit-garg/">Rachit Garg</a>, <a href="https://pages.cs.wisc.edu/~rishab/">Rishab Goyal</a>, <b>George Lu</b>, <a href="https://www.cs.utexas.edu/~bwaters/">Brent Waters</a></p>
-              <p class="paper-meta"><span class="venue">Eurocrypt 2022</span><a href="papers/2022-dynamic-collusion-bounded-fe/2021-847.pdf" type="application/pdf">Paper</a><a href="https://eprint.iacr.org/2021/847">ePrint</a><span><a href="https://drive.google.com/file/d/17laAzdFL2FhtTjspPCMeHxtpnSNPtg52/view">Video</a> <span class="credit">(prepared by Rishab Goyal)</span></span></p>
+              <p class="paper-meta">
+                <span class="venue">Eurocrypt 2022</span>
+                <span class="paper-links">
+                  <a href="papers/2022-dynamic-collusion-bounded-fe/2021-847.pdf" type="application/pdf" title="Open paper (PDF)"><svg aria-hidden="true"><use href="#icon-pdf"/></svg>PDF</a>
+                  <a href="https://eprint.iacr.org/2021/847" title="IACR ePrint 2021/847"><svg aria-hidden="true"><use href="#icon-eprint"/></svg>ePrint</a>
+                  <a href="https://drive.google.com/file/d/17laAzdFL2FhtTjspPCMeHxtpnSNPtg52/view" title="Watch on Google Drive&#10;Prepared by Rishab Goyal"><svg aria-hidden="true"><use href="#icon-video"/></svg>Video</a>
+                </span>
+              </p>
               <details class="abstract">
                 <summary>Abstract</summary>
                 <div class="abstract-text">
@@ -582,7 +856,15 @@
             <li>
               <h4>Black-Box Non-Interactive Non-Malleable Commitments</h4>
               <p class="authors"><a href="https://sites.google.com/view/rachit-garg/">Rachit Garg</a>, <a href="https://dakshitakhurana.com/">Dakshita Khurana</a>, <b>George Lu</b>, <a href="https://www.cs.utexas.edu/~bwaters/">Brent Waters</a></p>
-              <p class="paper-meta"><span class="venue">Eurocrypt 2021</span><a href="papers/2021-black-box-non-malleable-commitments/2020-1197.pdf" type="application/pdf">Paper</a><a href="https://eprint.iacr.org/2020/1197">ePrint</a><a href="papers/2021-black-box-non-malleable-commitments/2020-1197-slides.pdf" type="application/pdf">Slides</a><span><a href="https://www.youtube.com/watch?v=f_iz5H1RQZI">Video</a> <span class="credit">(prepared by Rachit Garg)</span></span></p>
+              <p class="paper-meta">
+                <span class="venue">Eurocrypt 2021</span>
+                <span class="paper-links">
+                  <a href="papers/2021-black-box-non-malleable-commitments/2020-1197.pdf" type="application/pdf" title="Open paper (PDF)"><svg aria-hidden="true"><use href="#icon-pdf"/></svg>PDF</a>
+                  <a href="https://eprint.iacr.org/2020/1197" title="IACR ePrint 2020/1197"><svg aria-hidden="true"><use href="#icon-eprint"/></svg>ePrint</a>
+                  <a href="papers/2021-black-box-non-malleable-commitments/2020-1197-slides.pdf" type="application/pdf" title="Open presentation slides (PDF)"><svg aria-hidden="true"><use href="#icon-slides"/></svg>Slides</a>
+                  <a href="https://www.youtube.com/watch?v=f_iz5H1RQZI" title="Watch on YouTube&#10;Prepared by Rachit Garg"><svg aria-hidden="true"><use href="#icon-youtube"/></svg>Video</a>
+                </span>
+              </p>
               <details class="abstract">
                 <summary>Abstract</summary>
                 <div class="abstract-text">
@@ -598,7 +880,14 @@
             <li>
               <h4>New Techniques in Replica Encodings with Client Setup</h4>
               <p class="authors"><a href="https://sites.google.com/view/rachit-garg/">Rachit Garg</a>, <b>George Lu</b>, <a href="https://www.cs.utexas.edu/~bwaters/">Brent Waters</a></p>
-              <p class="paper-meta"><span class="venue">TCC 2020</span><a href="papers/2020-replica-encodings/2020-617.pdf" type="application/pdf">Paper</a><a href="https://eprint.iacr.org/2020/617">ePrint</a><a href="https://www.youtube.com/watch?v=2UPoRl9r3fc">Video</a></p>
+              <p class="paper-meta">
+                <span class="venue">TCC 2020</span>
+                <span class="paper-links">
+                  <a href="papers/2020-replica-encodings/2020-617.pdf" type="application/pdf" title="Open paper (PDF)"><svg aria-hidden="true"><use href="#icon-pdf"/></svg>PDF</a>
+                  <a href="https://eprint.iacr.org/2020/617" title="IACR ePrint 2020/617"><svg aria-hidden="true"><use href="#icon-eprint"/></svg>ePrint</a>
+                  <a href="https://www.youtube.com/watch?v=2UPoRl9r3fc" title="Watch on YouTube"><svg aria-hidden="true"><use href="#icon-youtube"/></svg>Video</a>
+                </span>
+              </p>
               <details class="abstract">
                 <summary>Abstract</summary>
                 <div class="abstract-text">
@@ -616,7 +905,13 @@
             <li>
               <h4>Performance Evaluation of Iterative Methods for Solving Robust Convex Quadratic Problems</h4>
               <p class="authors"><a href="https://www.columbia.edu/~ck2945/">Christian Kroer</a>, <a href="https://namho-nguyen.github.io/">Nam Ho-Nguyen</a>, <b>George Lu</b>, <a href="https://www.andrew.cmu.edu/user/fkilinc/">Fatma Kılınç-Karzan</a></p>
-              <p class="paper-meta"><span class="venue">NeurIPS 2017 Workshop on Optimization</span><a href="papers/2017-robust-convex-quadratic-problems/opt-2017-24.pdf" type="application/pdf">Paper</a><a href="https://opt-ml.org/oldopt/papers/OPT2017_paper_24.pdf">Workshop PDF</a></p>
+              <p class="paper-meta">
+                <span class="venue">NeurIPS 2017 Workshop on Optimization</span>
+                <span class="paper-links">
+                  <a href="papers/2017-robust-convex-quadratic-problems/opt-2017-24.pdf" type="application/pdf" title="Open paper (PDF)"><svg aria-hidden="true"><use href="#icon-pdf"/></svg>PDF</a>
+                  <a href="https://opt-ml.org/oldopt/papers/OPT2017_paper_24.pdf" title="Open workshop version (PDF)"><svg aria-hidden="true"><use href="#icon-pdf"/></svg>Workshop PDF</a>
+                </span>
+              </p>
               <details class="abstract">
                 <summary>Abstract</summary>
                 <div class="abstract-text">
